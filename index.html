@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>أكاديمية إتقان | Itqan Academy</title>
+  <meta name="description" content="تطبيق تعليم اللغة الإنجليزية باحترافية: منظومة أكسفورد للمفردات والنطق، كامبريدج للقواعد والمهارات، وبيرليتز للمحادثة والانغماس." />
+  <meta name="theme-color" id="meta-theme-color" content="#112756" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="إتقان" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/tailwind.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen w-full">
+    <!-- Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-72 lg:w-64 shrink-0 bg-[var(--sidebar)] border-l border-[var(--border)] flex flex-col justify-between transition-transform duration-200 translate-x-full lg:translate-x-0">
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Brand Header -->
+        <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <button onclick="navigate('home')" class="flex items-center gap-2.5 text-right min-w-0">
+            <img src="./icons/icon-192.png" alt="أكاديمية إتقان" class="w-9 h-9 rounded-xl shrink-0 object-cover border border-[var(--border)]" />
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-[var(--foreground)] truncate">أكاديمية إتقان</div>
+              <div class="text-xs text-[var(--muted-foreground)] ltr truncate">Itqan English Pro</div>
+            </div>
+          </button>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]" aria-label="إغلاق القائمة">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Learner Card in Sidebar -->
+        <div class="px-4 pt-3 pb-2">
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs text-[var(--muted-foreground)]">المستوى النشط</div>
+                <div id="sidebar-rank" class="text-xs font-bold text-[var(--foreground)] truncate">متعلم طموح</div>
+              </div>
+              <button onclick="navigate('cambridge', 'placement')" id="sidebar-level-pill" class="px-2.5 py-1 rounded-lg soft-tint-primary text-xs font-bold ltr hover:opacity-85 transition" title="انقر لتعديل أو اختبار مستواك">B1</button>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="text-[var(--muted-foreground)]">هدف اليوم</span>
+                <span id="sidebar-daily-label" class="font-semibold tabular-nums text-[var(--foreground)]">0 / 100 XP</span>
+              </div>
+              <div class="h-2 progress-track">
+                <div id="sidebar-daily-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background-color: var(--primary);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Nav -->
+        <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+          <div class="px-2 pt-2 pb-1 text-xs font-semibold text-[var(--muted-foreground)]">اللوحة اليومية</div>
+          <button class="nav-btn active" data-section="home" onclick="navigate('home')">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+            <span>الرئيسية وخطتي اليومية</span>
+          </button>
+
+          <div class="px-2 pt-4 pb-1 text-xs font-semibold text-[var(--muted-foreground)]">الأركان التعليمية الثلاثة</div>
+          <button class="nav-btn" data-section="oxford" onclick="navigate('oxford', 'flashcards')">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <div class="flex-1 flex items-center justify-between min-w-0">
+              <span>أكسفورد: المفردات والنطق</span>
+              <span id="nav-due-badge" class="hidden px-1.5 py-0.5 rounded-md soft-tint-warning text-xs font-bold tabular-nums">0</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-section="cambridge" onclick="navigate('cambridge', 'grammar')">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            <span>كامبريدج: القواعد والقراءة</span>
+          </button>
+          <button class="nav-btn" data-section="berlitz" onclick="navigate('berlitz', 'roleplay')">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span>بيرليتز: المحادثة والانغماس</span>
+          </button>
+
+          <div class="px-2 pt-4 pb-1 text-xs font-semibold text-[var(--muted-foreground)]">المتابعة والأدوات</div>
+          <button class="nav-btn" data-section="progress" onclick="navigate('progress', 'analytics')">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span>التقدم، الشارات والدفتر</span>
+          </button>
+          <button class="nav-btn" onclick="openPlacementQuick()">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span>اختبار تحديد المستوى</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Quick Settings -->
+      <div class="p-3 border-t border-[var(--border)] space-y-2.5">
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden w-full btn-primary py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span>تثبيت التطبيق على جهازك</span>
+        </button>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="text-xs text-[var(--muted-foreground)]">المظهر</span>
+          <button id="theme-toggle-btn" onclick="toggleTheme()" class="btn-secondary px-2.5 py-1 text-xs flex items-center gap-1.5">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label">داكن</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="text-xs text-[var(--muted-foreground)]">اللكنة الصوتية</span>
+          <div class="flex rounded-lg border border-[var(--border)] overflow-hidden text-xs font-bold ltr">
+            <button id="accent-uk" onclick="setAccent('en-GB')" class="px-2.5 py-1 transition">UK</button>
+            <button id="accent-us" onclick="setAccent('en-US')" class="px-2.5 py-1 transition">US</button>
+          </div>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] px-1 flex items-center justify-between">
+          <span id="offline-status-text">جاهز للعمل أوفلاين</span>
+          <span id="offline-status-dot" class="w-2 h-2 rounded-full" style="background-color: var(--success);"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl btn-secondary shrink-0" aria-label="فتح القائمة">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-[var(--foreground)] truncate">الرئيسية وخطتي اليومية</h1>
+            <p id="page-subtitle" class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">منظومة متكاملة تجمع بين أكسفورد وكامبريدج وبيرليتز</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Theme Toggle Button -->
+          <button onclick="toggleTheme()" class="btn-secondary p-1.5 sm:px-2.5 sm:py-1.5 text-xs" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل المظهر">
+            <span id="header-theme-icon">🌙</span>
+          </button>
+
+          <!-- Global Search Button -->
+          <button onclick="openSearchModal()" class="btn-secondary px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1.5" title="بحث سريع في المفردات والدروس">
+            <svg class="w-4 h-4 text-[var(--muted-foreground)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <span class="hidden sm:inline text-[var(--muted-foreground)]">بحث</span>
+          </button>
+
+          <!-- Focus Timer Button -->
+          <button onclick="openTimerModal()" id="header-timer-btn" class="btn-secondary px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1.5 tabular-nums" title="مؤقت التركيز">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+            <span id="header-timer-text">15:00</span>
+          </button>
+
+          <!-- Streak Pill -->
+          <div class="px-2.5 py-1.5 rounded-xl soft-tint-warning text-xs font-bold flex items-center gap-1 tabular-nums" title="أيام الاستمرارية المتتالية">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.5 2c.3 2.7-.8 4.6-2.4 6.1C8.5 9.6 7 11.4 7 14a5 5 0 0010 0c0-2.1-.9-3.9-2.2-5.2-.1 1.3-.8 2.2-1.8 2.5.4-2 .4-4.7-.5-9.3z"/></svg>
+            <span id="header-streak">1</span>
+          </div>
+
+          <!-- XP Pill -->
+          <div class="px-2.5 py-1.5 rounded-xl soft-tint-primary text-xs font-bold flex items-center gap-1 tabular-nums" title="مجموع نقاط الخبرة">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <span id="header-xp">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5 fade-in"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom App Navigation Bar -->
+  <nav class="mobile-bottom-nav lg:hidden" aria-label="التنقل السريع">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <button class="mobile-tab active" data-section="home" onclick="navigate('home')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="mobile-tab" data-section="oxford" onclick="navigate('oxford','flashcards')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>أكسفورد</span>
+      </button>
+      <button class="mobile-tab" data-section="cambridge" onclick="navigate('cambridge','grammar')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+        <span>كامبريدج</span>
+      </button>
+      <button class="mobile-tab" data-section="berlitz" onclick="navigate('berlitz','roleplay')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        <span>بيرليتز</span>
+      </button>
+      <button class="mobile-tab" data-section="progress" onclick="navigate('progress','analytics')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>تقدمي</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 p-4 pt-16 sm:pt-24" onclick="if(event.target===this) closeSearchModal()">
+    <div class="card-surface w-full max-w-xl p-4 space-y-3 shadow-xl">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-[var(--muted-foreground)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+        <input id="global-search-input" oninput="runGlobalSearch(this.value)" type="text" placeholder="ابحث عن كلمة إنجليزية، قاعدة، تعبير أو سيناريو..." class="flex-1 px-3 py-2 rounded-xl text-sm" />
+        <button onclick="closeSearchModal()" class="btn-secondary px-3 py-2 text-xs">إغلاق</button>
+      </div>
+      <div id="global-search-results" class="max-h-80 overflow-y-auto space-y-1.5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Focus Timer Modal -->
+  <div id="timer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4" onclick="if(event.target===this) closeTimerModal()">
+    <div class="card-surface w-full max-w-sm p-6 text-center space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">مؤقت التركيز (Pomodoro)</h3>
+        <button onclick="closeTimerModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">أكمل جلسة تركيز كاملة واحصل على <span class="font-bold text-[var(--primary)]">+25 XP</span> إضافية!</p>
+      <div id="modal-timer-display" class="text-5xl font-bold tabular-nums ltr tracking-tight text-[var(--foreground)] py-2">15:00</div>
+      <div class="flex justify-center gap-2 text-xs">
+        <button onclick="setTimerMinutes(10)" class="btn-secondary px-3 py-1.5">10 د</button>
+        <button onclick="setTimerMinutes(15)" class="btn-secondary px-3 py-1.5">15 د</button>
+        <button onclick="setTimerMinutes(25)" class="btn-secondary px-3 py-1.5">25 د</button>
+        <button onclick="setTimerMinutes(45)" class="btn-secondary px-3 py-1.5">45 د</button>
+      </div>
+      <div class="flex gap-2 justify-center pt-1">
+        <button onclick="toggleTimerRunning()" id="timer-start-btn" class="btn-primary px-5 py-2.5 text-sm flex-1">ابدأ الجلسة</button>
+        <button onclick="resetTimer()" class="btn-secondary px-4 py-2.5 text-sm">إعادة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glossary Popover Modal -->
+  <div id="glossary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4" onclick="if(event.target===this) closeGlossaryModal()">
+    <div class="card-surface w-full max-w-sm p-5 space-y-3 shadow-xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="gloss-title" class="text-xl font-bold ltr text-[var(--foreground)]"></div>
+          <div id="gloss-pos" class="text-xs text-[var(--muted-foreground)] ltr"></div>
+        </div>
+        <button onclick="closeGlossaryModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div id="gloss-ar" class="text-base font-bold text-[var(--primary)]"></div>
+      <p id="gloss-def" class="text-sm text-[var(--muted-foreground)] ltr"></p>
+      <div class="flex gap-2 pt-2">
+        <button id="gloss-audio-btn" class="btn-secondary flex-1 py-2 text-xs font-semibold flex items-center justify-center gap-1.5">
+          🔊 استمع للنطق
+        </button>
+        <button id="gloss-save-btn" class="btn-primary flex-1 py-2 text-xs font-semibold">
+          حفظ في الدفتر
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<script>
+/* =========================================================
+   1. CURRICULUM DATA — OXFORD, CAMBRIDGE & BERLITZ
+   ========================================================= */
+
+const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const CEFR_LABELS = {
+  A1: 'مبتدئ تأسيسي',
+  A2: 'مبتدئ متقدم',
+  B1: 'متوسط مستقل',
+  B2: 'فوق المتوسط',
+  C1: 'متقدم احترافي'
+};
+
+// OXFORD VOCABULARY BANK (36 graded high-impact words + custom words supported)
+const OXFORD_WORDS = [
+  // A1
+  { id: 'w1', word: 'schedule', ipaUK: '/ˈʃedjuːl/', ipaUS: '/ˈskedʒuːl/', pos: 'noun / verb', level: 'A1', topic: 'Daily Life', ar: 'جدول مواعيد / يُجدوِل', enDef: 'A plan that lists all the work or events and the times they will happen.', example: 'I checked my schedule before booking the meeting.', collocation: 'busy schedule / ahead of schedule', tip: 'لاحظ اختلاف النطق بين البريطاني (شيديول) والأمريكي (سكيدجول).' },
+  { id: 'w2', word: 'polite', ipaUK: '/pəˈlaɪt/', ipaUS: '/pəˈlaɪt/', pos: 'adjective', level: 'A1', topic: 'Social', ar: 'مهذّب / لبق', enDef: 'Showing good manners and respect for other people.', example: 'It is polite to say thank you when someone helps you.', collocation: 'polite request / polite reminder', tip: 'ركز على صوت /p/ الهوائي وليس /b/.' },
+  { id: 'w3', word: 'borrow', ipaUK: '/ˈbɒrəʊ/', ipaUS: '/ˈbɑːroʊ/', pos: 'verb', level: 'A1', topic: 'Daily Life', ar: 'يستعير (يأخذ مؤقتًا)', enDef: 'To take and use something that belongs to someone else and return it later.', example: 'Could I borrow your charger for ten minutes?', collocation: 'borrow money / borrow a book', tip: 'لا تخلط بين borrow (تستعير من غيرك) و lend (تُقرض غيرك).' },
+  { id: 'w4', word: 'comfortable', ipaUK: '/ˈkʌmftəbl/', ipaUS: '/ˈkʌmfərtəbl/', pos: 'adjective', level: 'A1', topic: 'Home', ar: 'مريح', enDef: 'Making you feel physically relaxed or free from worry.', example: 'This chair is really comfortable for studying.', collocation: 'feel comfortable / comfortable shoes', tip: 'لا تنطقها 4 مقاطع! في الإنجليزية الطبيعية تُنطق "كمف-تابل".' },
+  { id: 'w5', word: 'improve', ipaUK: '/ɪmˈpruːv/', ipaUS: '/ɪmˈpruːv/', pos: 'verb', level: 'A1', topic: 'Learning', ar: 'يُحسّن / يتحسّن', enDef: 'To become or make something better than before.', example: 'Practicing for 15 minutes daily will improve your fluency.', collocation: 'improve skills / room to improve', tip: 'التشديد الصوتي على المقطع الثاني im-PROVE.' },
+  { id: 'w6', word: 'appointment', ipaUK: '/əˈpɔɪntmənt/', ipaUS: '/əˈpɔɪntmənt/', pos: 'noun', level: 'A1', topic: 'Work & Health', ar: 'موعد رسمي (طبيب/عمل)', enDef: 'A formal arrangement to meet someone at a particular time.', example: 'I have a dentist appointment at 4 p.m.', collocation: 'make an appointment / cancel an appointment', tip: 'نستخدم appointment مع الطبيب والعمل، وليس date.' },
+  // A2
+  { id: 'w7', word: 'confident', ipaUK: '/ˈkɒnfɪdənt/', ipaUS: '/ˈkɑːnfɪdənt/', pos: 'adjective', level: 'A2', topic: 'Mindset', ar: 'واثق من نفسه', enDef: 'Feeling sure about your own ability to do things successfully.', example: 'She sounds much more confident when speaking English now.', collocation: 'feel confident / confident tone', tip: 'نقول confident about something أو confident in yourself.' },
+  { id: 'w8', word: 'afford', ipaUK: '/əˈfɔːd/', ipaUS: '/əˈfɔːrd/', pos: 'verb', level: 'A2', topic: 'Finance', ar: 'يتحمل تكلفة / يقدر ماليًا', enDef: 'To have enough money or time to be able to buy or do something.', example: 'I cannot afford to waste another month without practicing.', collocation: 'can afford / afford a house', tip: 'غالبًا تأتي مع can / could / be able to.' },
+  { id: 'w9', word: 'colleague', ipaUK: '/ˈkɒliːɡ/', ipaUS: '/ˈkɑːliːɡ/', pos: 'noun', level: 'A2', topic: 'Business', ar: 'زميل عمل', enDef: 'A person that you work with in a company or profession.', example: 'My colleague sent me the updated presentation.', collocation: 'former colleague / close colleague', tip: 'لزملاء الدراسة نستخدم classmate وللعمل colleague أو coworker.' },
+  { id: 'w10', word: 'delay', ipaUK: '/dɪˈleɪ/', ipaUS: '/dɪˈleɪ/', pos: 'noun / verb', level: 'A2', topic: 'Travel', ar: 'تأخير / يؤخّر', enDef: 'A period of time when you have to wait longer than expected.', example: 'There was a two-hour delay at the airport.', collocation: 'flight delay / without delay', tip: 'كلمة مهمة جدًا في مواقف السفر والعمل.' },
+  { id: 'w11', word: 'reliable', ipaUK: '/rɪˈlaɪəbl/', ipaUS: '/rɪˈlaɪəbl/', pos: 'adjective', level: 'A2', topic: 'Character', ar: 'موثوق / يُعتمد عليه', enDef: 'That can be trusted to do something well and consistently.', example: 'He is the most reliable member of our team.', collocation: 'reliable source / reliable service', tip: 'الاسم منها reliability (الموثوقية).' },
+  { id: 'w12', word: 'achieve', ipaUK: '/əˈtʃiːv/', ipaUS: '/əˈtʃiːv/', pos: 'verb', level: 'A2', topic: 'Success', ar: 'يُنجز / يحقق هدفًا', enDef: 'To succeed in reaching a particular goal by effort or skill.', example: 'With consistency, you will achieve fluency.', collocation: 'achieve a goal / achieve success', tip: 'الحرفان ie يُنطقان /iː/ طويلة.' },
+  // B1
+  { id: 'w13', word: 'negotiate', ipaUK: '/nɪˈɡəʊʃieɪt/', ipaUS: '/nɪˈɡoʊʃieɪt/', pos: 'verb', level: 'B1', topic: 'Business', ar: 'يتفاوض', enDef: 'To discuss something formally in order to reach an agreement.', example: 'We managed to negotiate a better deadline with the client.', collocation: 'negotiate a salary / negotiate a deal', tip: 'المقطع tio يُنطق /ʃ/ مثل sh.' },
+  { id: 'w14', word: 'opportunity', ipaUK: '/ˌɒpəˈtjuːnəti/', ipaUS: '/ˌɑːpərˈtuːnəti/', pos: 'noun', level: 'B1', topic: 'Career', ar: 'فرصة', enDef: 'A time when a particular situation makes it possible to do something.', example: 'This course gives you a great opportunity to speak daily.', collocation: 'golden opportunity / seize an opportunity', tip: 'تجنب نطق الـ p مثل /b/.' },
+  { id: 'w15', word: 'perspective', ipaUK: '/pəˈspektɪv/', ipaUS: '/pərˈspektɪv/', pos: 'noun', level: 'B1', topic: 'Thinking', ar: 'منظور / وجهة نظر', enDef: 'A particular attitude towards or way of thinking about something.', example: 'Traveling abroad really changes your perspective on life.', collocation: 'from my perspective / gain perspective', tip: 'أكثر احترافية من رأي عادي in my opinion.' },
+  { id: 'w16', word: 'maintain', ipaUK: '/meɪnˈteɪn/', ipaUS: '/meɪnˈteɪn/', pos: 'verb', level: 'B1', topic: 'Habits', ar: 'يحافظ على / يُديم', enDef: 'To make something continue at the same level or standard.', example: 'It is important to maintain a daily study streak.', collocation: 'maintain balance / maintain focus', tip: 'الفعل maintain والاسم maintenance (تُنطق ماين-تِـنَنس).' },
+  { id: 'w17', word: 'efficient', ipaUK: '/ɪˈfɪʃnt/', ipaUS: '/ɪˈfɪʃnt/', pos: 'adjective', level: 'B1', topic: 'Productivity', ar: 'فعّال / كُفء (يوفر وقتًا وجهدًا)', enDef: 'Working well without wasting time, money, or energy.', example: 'Spaced repetition is the most efficient way to learn vocabulary.', collocation: 'highly efficient / time-efficient', tip: 'الفرق: effective تعطي نتيجة، efficient تعطي النتيجة بأقل جهد ووقت.' },
+  { id: 'w18', word: 'convince', ipaUK: '/kənˈvɪns/', ipaUS: '/kənˈvɪns/', pos: 'verb', level: 'B1', topic: 'Communication', ar: 'يُقنع', enDef: 'To make somebody believe that something is true.', example: 'She convinced the manager to approve the new plan.', collocation: 'convince someone to do / fully convinced', tip: 'نقول convince someone of something أو convince someone to + فعل.' },
+  { id: 'w19', word: 'essential', ipaUK: '/ɪˈsenʃl/', ipaUS: '/ɪˈsenʃl/', pos: 'adjective', level: 'B1', topic: 'Academic', ar: 'ضروري / جوهري', enDef: 'Completely necessary and extremely important.', example: 'Listening every day is essential for natural pronunciation.', collocation: 'essential skill / absolutely essential', tip: 'بديل احترافي لكلمة very important.' },
+  { id: 'w20', word: 'compromise', ipaUK: '/ˈkɒmprəmaɪz/', ipaUS: '/ˈkɑːmprəmaɪz/', pos: 'noun / verb', level: 'B1', topic: 'Social', ar: 'حل وسط / يتوصل لحل وسط', enDef: 'An agreement where each side gives up something to reach a solution.', example: 'Both teams reached a fair compromise after an hour.', collocation: 'reach a compromise / make a compromise', tip: 'المقطع الأخير يُنطق "مايز" /maɪz/.' },
+  // B2
+  { id: 'w21', word: 'implement', ipaUK: '/ˈɪmplɪment/', ipaUS: '/ˈɪmplɪment/', pos: 'verb', level: 'B2', topic: 'Management', ar: 'يُنفّذ / يطبّق خطة', enDef: 'To put a plan, decision, or system into effect.', example: 'We will implement the new strategy starting next Monday.', collocation: 'implement a strategy / successfully implement', tip: 'كلمة ذهبية في اجتماعات العمل وكتابة التقارير.' },
+  { id: 'w22', word: 'ambiguous', ipaUK: '/æmˈbɪɡjuəs/', ipaUS: '/æmˈbɪɡjuəs/', pos: 'adjective', level: 'B2', topic: 'Communication', ar: 'غامض / يحتمل أكثر من معنى', enDef: 'Having more than one possible meaning; not clear or definite.', example: 'The instructions were slightly ambiguous, so I asked for clarification.', collocation: 'ambiguous message / deliberately ambiguous', tip: 'استخدمها عندما تريد وصف كلام أو بريد غير واضح باحترافية.' },
+  { id: 'w23', word: 'resilient', ipaUK: '/rɪˈzɪliənt/', ipaUS: '/rɪˈzɪliənt/', pos: 'adjective', level: 'B2', topic: 'Mindset', ar: 'مرن نفسيًا / يتعافى بسرعة', enDef: 'Able to recover quickly from difficult conditions or setbacks.', example: 'Successful language learners are resilient when they make mistakes.', collocation: 'resilient team / remain resilient', tip: 'الاسم منها resilience (الصلابة والمرونة).' },
+  { id: 'w24', word: 'comprehensive', ipaUK: '/ˌkɒmprɪˈhensɪv/', ipaUS: '/ˌkɑːmprɪˈhensɪv/', pos: 'adjective', level: 'B2', topic: 'Academic', ar: 'شامل / متكامل', enDef: 'Including all or nearly all elements and details of something.', example: 'This is a comprehensive guide to English grammar and speaking.', collocation: 'comprehensive review / comprehensive plan', tip: 'بديل أكاديمي قوي لكلمة complete.' },
+  { id: 'w25', word: 'clarify', ipaUK: '/ˈklærəfaɪ/', ipaUS: '/ˈklærəfaɪ/', pos: 'verb', level: 'B2', topic: 'Business', ar: 'يوضّح / يزيل اللبس', enDef: 'To make a statement or situation clearer and easier to understand.', example: 'Could you please clarify what you meant by the second point?', collocation: 'clarify a point / clarify expectations', tip: 'عبارة رائعة للمقاطعة المهذبة في الاجتماعات.' },
+  { id: 'w26', word: 'inevitable', ipaUK: '/ɪˈnevɪtəbl/', ipaUS: '/ɪˈnevɪtəbl/', pos: 'adjective', level: 'B2', topic: 'Thinking', ar: 'حتمي / لا مفر منه', enDef: 'Certain to happen and impossible to avoid or prevent.', example: 'Making mistakes is an inevitable part of mastering a language.', collocation: 'inevitable outcome / seem inevitable', tip: 'المقطع التشديد عليه هو NEV.' },
+  // C1
+  { id: 'w27', word: 'articulate', ipaUK: '/ɑːˈtɪkjuleɪt/', ipaUS: '/ɑːrˈtɪkjuleɪt/', pos: 'verb / adj', level: 'C1', topic: 'Communication', ar: 'يُعبّر بفصاحة / فصيح', enDef: 'To express an idea or feeling clearly and fluently in words.', example: 'She is remarkably articulate even during high-pressure interviews.', collocation: 'articulate ideas / articulate speaker', tip: 'كفعل تنتهي بـ /eɪt/، وكصفة تنتهي بـ /ət/.' },
+  { id: 'w28', word: 'pragmatic', ipaUK: '/præɡˈmætɪk/', ipaUS: '/præɡˈmætɪk/', pos: 'adjective', level: 'C1', topic: 'Strategy', ar: 'عملي / واقعي', enDef: 'Solving problems in a sensible, practical way rather than purely theoretical.', example: 'Let us take a pragmatic approach to learning English every day.', collocation: 'pragmatic approach / pragmatic solution', tip: 'مفضّلة جدًا في اختبارات كامبريدج C1 وIELTS.' },
+  { id: 'w29', word: 'nuance', ipaUK: '/ˈnjuːɑːns/', ipaUS: '/ˈnuːɑːns/', pos: 'noun', level: 'C1', topic: 'Language', ar: 'فارق دقيق / لمحة معنوية', enDef: 'A very slight difference in meaning, tone, or expression.', example: 'Mastering idioms helps you catch every nuance in native speech.', collocation: 'subtle nuance / appreciate the nuance', tip: 'تدل على حس لغوي متقدم جدًا.' },
+  { id: 'w30', word: 'mitigate', ipaUK: '/ˈmɪtɪɡeɪt/', ipaUS: '/ˈmɪtɪɡeɪt/', pos: 'verb', level: 'C1', topic: 'Business', ar: 'يُخفّف من حدة / يُقلّل الأثر', enDef: 'To make something less severe, serious, or painful.', example: 'Daily listening helps mitigate hesitation while speaking.', collocation: 'mitigate risk / mitigate impact', tip: 'أكثر رسمية من reduce عند الحديث عن المخاطر.' },
+  { id: 'w31', word: 'ubiquitous', ipaUK: '/juːˈbɪkwɪtəs/', ipaUS: '/juːˈbɪkwɪtəs/', pos: 'adjective', level: 'C1', topic: 'Technology', ar: 'منتشر في كل مكان', enDef: 'Seeming to be present everywhere at the same time.', example: 'Smartphones have become ubiquitous in modern language learning.', collocation: 'ubiquitous technology / ubiquitous presence', tip: 'تُنطق "يو-بيك-ويتس".' },
+  { id: 'w32', word: 'streamline', ipaUK: '/ˈstriːmlaɪn/', ipaUS: '/ˈstriːmlaɪn/', pos: 'verb', level: 'C1', topic: 'Productivity', ar: 'يُبسّط ويسرّع (العمليات)', enDef: 'To make a system or process simpler and more effective.', example: 'This platform streamlines vocabulary, grammar, and speaking into one flow.', collocation: 'streamline workflow / streamline processes', tip: 'تُستخدم بكثرة في مجالات التقنية والأعمال.' }
+];
+
+// OXFORD PRONUNCIATION LAB (tailored for Arabic speakers)
+const PRONUNCIATION_DRILLS = [
+  {
+    id: 'p1',
+    title: 'الفرق بين /p/ و /b/',
+    badge: 'خطأ شائع للعرب',
+    tip: 'في صوت /p/ يخرج هواء قوي من الشفتين (جرّب وضع ورقة أمام فمك، يجب أن تتحرك!). أما /b/ فلا يخرج معها اندفاع هوائي قوي.',
+    pairs: [
+      { a: 'park', b: 'bark', arA: 'حديقة / يركن سيارة', arB: 'نباح / لحاء' },
+      { a: 'pack', b: 'back', arA: 'يحزم حقيبة', arB: 'ظهر / خلف' },
+      { a: 'pay', b: 'bay', arA: 'يدفع مالًا', arB: 'خليج' },
+      { a: 'cup', b: 'cub', arA: 'كوب', arB: 'شبل' }
+    ]
+  },
+  {
+    id: 'p2',
+    title: 'الفرق بين /v/ و /f/',
+    badge: 'مخارج الحروف',
+    tip: 'كلا الصوتين يخرجان بملامسة الأسنان العليا للشفة السفلى. الفرق أن /v/ فيه اهتزاز واضح في الأحبال الصوتية (ضع يدك على حلقك!).',
+    pairs: [
+      { a: 'very', b: 'ferry', arA: 'جدًا', arB: 'عبّارة بحرية' },
+      { a: 'van', b: 'fan', arA: 'شاحنة صغيرة', arB: 'مروحة / مشجع' },
+      { a: 'save', b: 'safe', arA: 'ينقذ / يحفظ', arB: 'آمن / خزنة' },
+      { a: 'leave', b: 'leaf', arA: 'يغادر', arB: 'ورقة شجر' }
+    ]
+  },
+  {
+    id: 'p3',
+    title: 'نطق نهايات الماضي -ed',
+    badge: 'قواعد النطق',
+    tip: 'لا تُنطق -ed دائمًا "إد"! تُنطق /ɪd/ فقط بعد (t/d)، وتُنطق /t/ بعد الأصوات المهموسة (k,p,s,f,sh,ch)، وتُنطق /d/ في باقي الحالات.',
+    pairs: [
+      { a: 'worked', b: 'wanted', arA: 'تُنطق: وركت (/t/)', arB: 'تُنطق: وونتد (/ɪd/)' },
+      { a: 'helped', b: 'decided', arA: 'تُنطق: هيلبت (/t/)', arB: 'تُنطق: ديسايدد (/ɪd/)' },
+      { a: 'played', b: 'started', arA: 'تُنطق: بلايد (/d/)', arB: 'تُنطق: ستارتد (/ɪd/)' },
+      { a: 'watched', b: 'needed', arA: 'تُنطق: ووتشت (/t/)', arB: 'تُنطق: نيدد (/ɪd/)' }
+    ]
+  },
+  {
+    id: 'p4',
+    title: 'الحروف الصامتة (Silent Letters)',
+    badge: 'دقة أكسفورد',
+    tip: 'هذه الكلمات تخدع الكثيرين لأن بها حروفًا تُكتب ولا تُنطق أبدًا. استمع لها وكررها ببطء ثم بسرعة طبيعية.',
+    pairs: [
+      { a: 'climb', b: 'doubt', arA: 'الـ b صامتة (كلايم)', arB: 'الـ b صامتة (داوت)' },
+      { a: 'listen', b: 'honest', arA: 'الـ t صامتة (ليسن)', arB: 'الـ h صامتة (أونست)' },
+      { a: 'knowledge', b: 'receipt', arA: 'الـ k صامتة (نوليدج)', arB: 'الـ p صامتة (ريسيت)' },
+      { a: 'island', b: 'debt', arA: 'الـ s صامتة (آيلاند)', arB: 'الـ b صامتة (دِت)' }
+    ]
+  },
+  {
+    id: 'p5',
+    title: 'العلّة القصيرة والطويلة /ɪ/ مقابل /iː/',
+    badge: 'تغيير المعنى',
+    tip: 'المد القصير /ɪ/ سريع ومسترخٍ (sit)، بينما /iː/ طويل ومشدود بابتسامة خفيفة (seat). التمييز بينهما يمنع إحراجًا كبيرًا!',
+    pairs: [
+      { a: 'ship', b: 'sheep', arA: 'سفينة', arB: 'خروف' },
+      { a: 'sit', b: 'seat', arA: 'يجلس', arB: 'مقعد' },
+      { a: 'live', b: 'leave', arA: 'يعيش', arB: 'يغادر' },
+      { a: 'bit', b: 'beat', arA: 'قليل', arB: 'يهزم / نبضة' }
+    ]
+  },
+  {
+    id: 'p6',
+    title: 'تغيير معنى الكلمة بالتشديد الصوتي',
+    badge: 'إتقان متقدم',
+    tip: 'في كثير من الكلمات الإنجليزية، تشديد المقطع الأول يجعلها اسمًا (Noun)، وتشديد المقطع الثاني يجعلها فعلًا (Verb)!',
+    pairs: [
+      { a: 'PREsent', b: 'preSENT', arA: 'اسم: هدية / حاضر', arB: 'فعل: يُقدّم عرضًا' },
+      { a: 'REcord', b: 'reCORD', arA: 'اسم: سجل / رقم قياسي', arB: 'فعل: يُسجّل صوتًا' },
+      { a: 'EXport', b: 'exPORT', arA: 'اسم: صادرات', arB: 'فعل: يُصدّر' },
+      { a: 'INcrease', b: 'inCREASE', arA: 'اسم: زيادة', arB: 'فعل: يزيد' }
+    ]
+  }
+];
+
+// CAMBRIDGE GRAMMAR LESSONS (A1 -> C1)
+const GRAMMAR_LESSONS = [
+  {
+    id: 'g1',
+    level: 'A1',
+    title: 'المضارع البسيط مقابل المستمر',
+    enTitle: 'Present Simple vs Present Continuous',
+    summary: 'الفرق الذهبي بين العادات والحقائق الثابتة، وبين ما يحدث في هذه اللحظة أو مؤقتًا.',
+    formula: 'Simple: S + V(s/es)   |   Continuous: S + am/is/are + V-ing',
+    explanation: [
+      'استخدم المضارع البسيط (Present Simple) للروتين اليومي، العادات، والحقائق العامة: I work from home.',
+      'استخدم المضارع المستمر (Present Continuous) لما يحدث الآن أو لوضع مؤقت: I am learning English this year.',
+      'أفعال الحالة (know, believe, want, like, understand) نادرًا ما تأتي مع -ing.'
+    ],
+    examples: [
+      { en: 'She usually drives to work, but today she is taking the metro.', ar: 'هي عادةً تقود للعمل، لكن اليوم تستقل المترو.' },
+      { en: 'I understand the rule much better now.', ar: 'أفهم القاعدة بشكل أفضل بكثير الآن.' }
+    ],
+    mistake: { bad: 'I am knowing the answer.', good: 'I know the answer.' },
+    quiz: [
+      { q: 'Right now, Ahmed _____ a report for his manager.', opts: ['writes', 'is writing', 'write', 'writing'], ans: 1, exp: 'وجود "Right now" يدل على حدث مستمر الآن فنختار is writing.' },
+      { q: 'Water _____ at 100 degrees Celsius.', opts: ['is boiling', 'boil', 'boils', 'boiled'], ans: 2, exp: 'حقيقة علمية ثابتة ← نستخدم المضارع البسيط boils.' },
+      { q: 'I _____ coffee very much, I prefer tea.', opts: ['am not liking', 'do not like', 'not like', 'doesn’t like'], ans: 1, exp: 'الفعل like من أفعال الحالة (stative verb) ولا يأخذ -ing.' }
+    ]
+  },
+  {
+    id: 'g2',
+    level: 'A2',
+    title: 'الماضي البسيط مقابل المضارع التام',
+    enTitle: 'Past Simple vs Present Perfect',
+    summary: 'من أهم القواعد التي تفرّق بين المتحدث المبتدئ والمتمكن عند الحديث عن الخبرات والزمن.',
+    formula: 'Past Simple: V2 (yesterday, in 2022)  |  Present Perfect: have/has + V3',
+    explanation: [
+      'إذا ذكرت وقتًا محددًا انتهى في الماضي (yesterday, last week, in 2021) ← استخدم الماضي البسيط دائمًا.',
+      'إذا كان التركيز على النتيجة الحالية أو الخبرة دون تحديد متى حدثت (already, yet, ever, since, for) ← استخدم المضارع التام.',
+      'قارن: I lost my keys yesterday (حدث وانتهى) vs I have lost my keys (ما زالت ضائعة الآن!).'
+    ],
+    examples: [
+      { en: 'I have lived in Cairo for five years.', ar: 'أعيش في القاهرة منذ خمس سنوات (وما زلت).' },
+      { en: 'I visited Alexandria last summer.', ar: 'زرت الإسكندرية الصيف الماضي (وقت محدد انتهى).' }
+    ],
+    mistake: { bad: 'I have seen him yesterday.', good: 'I saw him yesterday.' },
+    quiz: [
+      { q: 'We _____ that movie twice already.', opts: ['saw', 'have seen', 'see', 'are seeing'], ans: 1, exp: 'وجود already دون وقت ماضٍ محدد يتطلب المضارع التام have seen.' },
+      { q: 'My sister _____ her degree in 2023.', opts: ['has finished', 'finished', 'finishes', 'finish'], ans: 1, exp: 'التاريخ الماضي المحدد "in 2023" يستوجب الماضي البسيط finished.' },
+      { q: 'Have you finished the homework _____?', opts: ['yesterday', 'ago', 'yet', 'last'], ans: 2, exp: 'تستخدم yet في السؤال والنفي مع المضارع التام.' }
+    ]
+  },
+  {
+    id: 'g3',
+    level: 'B1',
+    title: 'الجمل الشرطية (0, 1 & 2)',
+    enTitle: 'Conditionals in Real & Unreal Situations',
+    summary: 'كيف تعبّر عن الاحتمالات الواقعية والسيناريوهات التخيلية بدقة كامبريدج.',
+    formula: '1st: If + Present, will + V1   |   2nd: If + Past, would + V1',
+    explanation: [
+      'الشرطية الصفرية (Zero): للحقائق الدائمة: If you heat ice, it melts.',
+      'الشرطية الأولى (First): لمواقف مستقبلية واقعية وممكنة: If I practice daily, I will improve.',
+      'الشرطية الثانية (Second): للتخيّل أو المواقف غير الواقعية الآن: If I had more time, I would learn Spanish.'
+    ],
+    examples: [
+      { en: 'If she accepts the offer, she will move to London.', ar: 'إذا قبلت العرض، ستنتقل إلى لندن (واقعي وممكن).' },
+      { en: 'If I were you, I would take the interview.', ar: 'لو كنت مكانك، لحضرت المقابلة (نصيحة / تخيل).' }
+    ],
+    mistake: { bad: 'If I will see him, I will tell him.', good: 'If I see him, I will tell him.' },
+    quiz: [
+      { q: 'If you _____ early, you will catch the train.', opts: ['leave', 'will leave', 'left', 'would leave'], ans: 0, exp: 'في جملة الشرط (If clause) للنوع الأول نستخدم المضارع البسيط وليس will.' },
+      { q: 'If I _____ a million dollars, I would build a school.', opts: ['have', 'had', 'will have', 'having'], ans: 1, exp: 'موقف خيالي ← شرطية ثانية: If + Past Simple, would + V1.' },
+      { q: 'When it rains, the streets _____ wet.', opts: ['got', 'would get', 'get', 'will got'], ans: 2, exp: 'حقيقة عامة (Zero Conditional) ← مضارع بسيط في الطرفين.' }
+    ]
+  },
+  {
+    id: 'g4',
+    level: 'B2',
+    title: 'المبني للمجهول والأسلوب الرسمي',
+    enTitle: 'Passive Voice for Formal Writing',
+    summary: 'عنصر أساسي في كتابة رسائل العمل والأبحاث واختبارات كامبريدج B2.',
+    formula: 'Subject + be (appropriate tense) + Past Participle (V3)',
+    explanation: [
+      'نستخدم المبني للمجهول عندما يكون الحدث نفسه أهم من الفاعل، أو عند كتابة تقارير رسمية وموضوعية.',
+      'في المضارع المستمر: The system is being updated.',
+      'في المضارع التام: The deadline has been extended.'
+    ],
+    examples: [
+      { en: 'All applications must be submitted before Friday.', ar: 'يجب تقديم جميع الطلبات قبل يوم الجمعة.' },
+      { en: 'The bug was fixed within two hours.', ar: 'تم إصلاح الخلل خلال ساعتين.' }
+    ],
+    mistake: { bad: 'The email was send yesterday.', good: 'The email was sent yesterday.' },
+    quiz: [
+      { q: 'The new software _____ by our engineering team right now.', opts: ['is testing', 'is being tested', 'tested', 'has tested'], ans: 1, exp: 'مبني للمجهول في المضارع المستمر ← is being + V3.' },
+      { q: 'Three proposals _____ so far this month.', opts: ['have been approved', 'have approved', 'were approve', 'approved'], ans: 0, exp: 'مع so far ومبني للمجهول ← have been approved.' },
+      { q: 'The package will be _____ tomorrow morning.', opts: ['deliver', 'delivering', 'delivered', 'delivers'], ans: 2, exp: 'بعد will be يأتي التصريف الثالث للفعل (V3).' }
+    ]
+  },
+  {
+    id: 'g5',
+    level: 'B2',
+    title: 'أفعال الاستنتاج (Modals of Deduction)',
+    enTitle: 'Must / Might / Can’t for Logical Guessing',
+    summary: 'كيف تخمّن وتستنتج بدرجات مختلفة من اليقين كالمتحدث الأصلي.',
+    formula: 'Certain (+): must | Possible: might / could | Impossible: can’t',
+    explanation: [
+      'نستخدم must عندما نكون متأكدين تقريبًا بنسبة 95%: You must be exhausted after that flight!',
+      'نستخدم might / may / could للاحتمال (50%): He might be stuck in traffic.',
+      'نستخدم can’t (وليس mustn’t!) للنفي المنطقي: She can’t be at home; I just saw her car leave.'
+    ],
+    examples: [
+      { en: 'It must have rained last night; the ground is soaking wet.', ar: 'لا بد أنها أمطرت ليلة أمس؛ الأرض مبللة تمامًا.' },
+      { en: 'He can’t have forgotten; we reminded him twice.', ar: 'مستحيل أن يكون قد نسي؛ ذكّرناه مرتين.' }
+    ],
+    mistake: { bad: 'That mustn’t be Ahmed, he is in Dubai.', good: 'That can’t be Ahmed, he is in Dubai.' },
+    quiz: [
+      { q: 'She worked 14 hours straight. She _____ be exhausted!', opts: ['can’t', 'must', 'might not', 'shouldn’t'], ans: 1, exp: 'استنتاج إيجابي شبه مؤكد ← must.' },
+      { q: 'He _____ be the manager; he started working here yesterday!', opts: ['must', 'might', 'can’t', 'should'], ans: 2, exp: 'استحالة منطقية في المضارع ← can’t.' },
+      { q: 'I left my phone somewhere. I _____ have dropped it in the taxi.', opts: ['might', 'mustn’t', 'can’t to', 'wouldn’t'], ans: 0, exp: 'احتمال في الماضي ← might have + V3.' }
+    ]
+  },
+  {
+    id: 'g6',
+    level: 'C1',
+    title: 'التقديم والتأخير للتأكيد البلاغي',
+    enTitle: 'Negative Inversion & Advanced Emphasis',
+    summary: 'أسلوب كامبريدج C1 الذي يمنح حديثك وكتابتك وقعًا رسميًا ورفيع المستوى.',
+    formula: 'Negative Adverb + Auxiliary + Subject + Main Verb',
+    explanation: [
+      'عند بدء الجملة بظرف نفي أو تقييد (Never, Rarely, Not only, Hardly)، نقلب ترتيب الفاعل والفعل المساعد تمامًا كالسؤال.',
+      'مثال: Never have I seen such dedication. (بدلًا من I have never seen...)',
+      'مثال: Not only did she solve the problem, but she also prevented it from happening again.'
+    ],
+    examples: [
+      { en: 'Rarely do we get an opportunity this valuable.', ar: 'نادرًا ما نحصل على فرصة بهذه القيمة.' },
+      { en: 'Not until I moved abroad did I appreciate my language.', ar: 'لم أُقدّر لغتي إلا بعد أن انتقلت للخارج.' }
+    ],
+    mistake: { bad: 'Never I have visited such an impressive library.', good: 'Never have I visited such an impressive library.' },
+    quiz: [
+      { q: 'Seldom _____ such a clear explanation of grammar.', opts: ['I have heard', 'have I heard', 'I heard', 'did I heard'], ans: 1, exp: 'بعد Seldom نُقدّم الفعل المساعد على الفاعل ← have I heard.' },
+      { q: 'Not only _____ the exam, but he also scored the highest.', opts: ['he passed', 'did he pass', 'passed he', 'he did pass'], ans: 1, exp: 'في الماضي البسيط نستخدم did قبل الفاعل ويعود الفعل للمصدر: did he pass.' },
+      { q: 'Hardly _____ the office when it started pouring rain.', opts: ['had I left', 'I had left', 'left I', 'did I left'], ans: 0, exp: 'التركيب المتقدم: Hardly + had + S + V3 ... when ...' }
+    ]
+  }
+];
+
+// GLOSSARY FOR CLICKABLE READING WORDS
+const READING_GLOSSARY = {
+  consistency: { word: 'consistency', pos: 'noun', ar: 'الاستمرارية والثبات', def: 'The quality of always behaving or performing in a similar, steady way.' },
+  immersion: { word: 'immersion', pos: 'noun', ar: 'الانغماس اللغوي', def: 'Learning by surrounding yourself completely with the target language.' },
+  fluency: { word: 'fluency', pos: 'noun', ar: 'الطلاقة اللغوية', def: 'The ability to speak or write a language easily, smoothly, and accurately.' },
+  hesitation: { word: 'hesitation', pos: 'noun', ar: 'التردد', def: 'Pausing before saying or doing something because of uncertainty.' },
+  retention: { word: 'retention', pos: 'noun', ar: 'الاحتفاظ بالمعلومة', def: 'The ability to remember and keep facts or vocabulary in memory.' },
+  efficient: { word: 'efficient', pos: 'adjective', ar: 'فعّال / كُفء', def: 'Achieving maximum productivity with minimum wasted effort or time.' },
+  remote: { word: 'remote', pos: 'adjective', ar: 'عن بُعد', def: 'Working from a distance rather than physically inside an office.' },
+  flexibility: { word: 'flexibility', pos: 'noun', ar: 'المرونة', def: 'The ability to adapt easily to different schedules or circumstances.' },
+  boundaries: { word: 'boundaries', pos: 'noun', ar: 'الحدود الفاصلة', def: 'Limits that separate one area, such as work and personal life, from another.' },
+  collaboration: { word: 'collaboration', pos: 'noun', ar: 'التعاون المشترك', def: 'The action of working together with others to produce something.' },
+  sustainable: { word: 'sustainable', pos: 'adjective', ar: 'مستدام (يمكن الحفاظ عليه)', def: 'Able to be maintained over a long period without exhaustion.' },
+  cognitive: { word: 'cognitive', pos: 'adjective', ar: 'معرفي / ذهني', def: 'Relating to mental processes of perception, memory, and reasoning.' },
+  empathy: { word: 'empathy', pos: 'noun', ar: 'التعاطف وفهم الآخر', def: 'The ability to understand and share the feelings of another person.' },
+  inevitable: { word: 'inevitable', pos: 'adjective', ar: 'حتمي', def: 'Certain to happen and impossible to avoid.' }
+};
+
+// CAMBRIDGE READING PASSAGES
+const READING_PASSAGES = [
+  {
+    id: 'r1',
+    level: 'A2',
+    title: 'The Power of 15 Minutes a Day',
+    arTitle: 'قوة 15 دقيقة يوميًا',
+    time: '3 دقائق',
+    paragraphs: [
+      'Many learners believe they need to study English for three hours every weekend to make progress. However, language experts agree that short daily sessions work much better because [[consistency]] builds stronger memory habits than rare marathon study days.',
+      'When you combine listening, reading, and speaking aloud for just fifteen minutes each morning, your brain experiences gentle [[immersion]]. Over a few months, this simple routine reduces [[hesitation]] and steadily boosts your natural [[fluency]].'
+    ],
+    questions: [
+      { q: 'What do language experts recommend instead of weekend marathons?', opts: ['Studying only grammar books', 'Short daily practice sessions', 'Waiting until you travel abroad', 'Memorizing a dictionary'], ans: 1, exp: 'النص يوضح أن الجلسات اليومية القصيرة أفضل بكثير من المذاكرة المكثفة مرة أسبوعيًا.' },
+      { q: 'What is the main benefit of combining listening, reading, and speaking?', opts: ['It guarantees zero mistakes forever', 'It replaces sleep', 'It reduces hesitation and boosts fluency', 'It makes exams unnecessary'], ans: 2, exp: 'الفقرة الثانية تذكر أن الروتين يقلل التردد ويزيد الطلاقة.' },
+      { q: 'What does "consistency" mean in this passage?', opts: ['Studying rarely', 'Steady regular practice', 'Speaking very loudly', 'Taking long breaks'], ans: 1, exp: 'consistency تعني الاستمرارية والانتظام.' }
+    ]
+  },
+  {
+    id: 'r2',
+    level: 'B1',
+    title: 'Why Active Recall Beats Passive Reading',
+    arTitle: 'لماذا يتفوق الاسترجاع النشط على القراءة السلبية؟',
+    time: '4 دقائق',
+    paragraphs: [
+      'Have you ever read a list of fifty English words, felt confident, and then forgotten forty of them the next morning? That happens because simply staring at translations feels comfortable, yet it creates very low long-term [[retention]].',
+      'Spaced repetition solves this problem by forcing your brain to retrieve a word right before you forget it. Combined with pronunciation drills and short speaking prompts, it turns studying into a highly [[efficient]] feedback loop rather than boring repetition.'
+    ],
+    questions: [
+      { q: 'Why do learners forget words after simply reading a list?', opts: ['Lists are always too short', 'Passive reading creates low long-term retention', 'English has too many vowels', 'They study in the morning'], ans: 1, exp: 'القراءة السلبية تمنح شعورًا خادعًا بالثقة لكنها تُضعف الاحتفاظ بالمعلومة.' },
+      { q: 'When does spaced repetition ask you to review a word?', opts: ['Once every ten years', 'Only when you fail a test', 'Right before you are about to forget it', 'Five times in one minute'], ans: 2, exp: 'الفكرة الأساسية للتكرار المتباعد هي المراجعة قبيل النسيان مباشرة.' },
+      { q: 'According to the author, what makes study sessions a feedback loop?', opts: ['Combining active recall, pronunciation, and speaking', 'Copying words 100 times', 'Watching movies without subtitles only', 'Ignoring grammar completely'], ans: 0, exp: 'دمج الاسترجاع النشط مع النطق والمحادثة يخلق حلقة تغذية راجعة فعّالة.' }
+    ]
+  },
+  {
+    id: 'r3',
+    level: 'B2',
+    title: 'Redefining Modern Remote Work',
+    arTitle: 'إعادة تعريف العمل عن بُعد الحديث',
+    time: '5 دقائق',
+    paragraphs: [
+      'Over the past decade, [[remote]] work has evolved from a rare perk into a mainstream global standard. Companies discovered that offering greater [[flexibility]] often improved employee focus, reduced commuting stress, and opened hiring pools across continents.',
+      'Nevertheless, effective [[collaboration]] across time zones requires clear communication and healthy [[boundaries]]. Teams that establish structured updates and respect offline hours are far more likely to build a [[sustainable]] high-performance culture.'
+    ],
+    questions: [
+      { q: 'What is NOT listed as a benefit of remote work?', opts: ['Better focus', 'Less commuting stress', 'Access to global talent', 'Zero need for communication'], ans: 3, exp: 'النص يؤكد أن العمل عن بُعد يحتاج تواصلًا واضحًا وليس انعدامه.' },
+      { q: 'What helps distributed teams avoid burnout?', opts: ['Working 16 hours daily', 'Respecting offline hours and boundaries', 'Canceling all written updates', 'Ignoring different time zones'], ans: 1, exp: 'احترام ساعات الراحة والحدود الصحية يضمن ثقافة عمل مستدامة.' },
+      { q: 'Which word best matches "sustainable"?', opts: ['Temporary', 'Able to continue long-term', 'Extremely expensive', 'Confusing'], ans: 1, exp: 'sustainable تعني مستدام وقابل للاستمرار دون استنزاف.' }
+    ]
+  },
+  {
+    id: 'r4',
+    level: 'C1',
+    title: 'Bilingualism and the Agile Mind',
+    arTitle: 'ثنائية اللغة ومرونة العقل البشري',
+    time: '6 دقائق',
+    paragraphs: [
+      'Neuroscientists have long observed that learning a second language delivers remarkable [[cognitive]] benefits beyond simple travel convenience. Switching between grammatical structures and cultural nuances continuously strengthens attention control and flexible problem-solving.',
+      'Equally compelling is the social impact: interpreting meaning from another perspective cultivates deeper [[empathy]]. While occasional plateaus are [[inevitable]], every conversation in English gradually rewires how confidently you navigate complex ideas.'
+    ],
+    questions: [
+      { q: 'What cognitive skill is strengthened by switching between languages?', opts: ['Physical endurance', 'Attention control and flexible problem-solving', 'Perfect handwriting', 'Singing accuracy'], ans: 1, exp: 'الفقرة الأولى تذكر تقوية التحكم في الانتباه وحل المشكلات بمرونة.' },
+      { q: 'What social benefit does the author highlight?', opts: ['Avoiding all disagreements', 'Deeper empathy through understanding other perspectives', 'Making everyone speak your native tongue', 'Becoming famous quickly'], ans: 1, exp: 'النص يبرز تنمية التعاطف والفهم الأعمق لوجهات النظر.' },
+      { q: 'What attitude does the passage suggest toward learning plateaus?', opts: ['They prove you should quit', 'They are inevitable temporary stages', 'They only affect beginners', 'They can be ignored forever'], ans: 1, exp: 'الركود المؤقت أمر حتمي وطبيعي في رحلة الإتقان.' }
+    ]
+  }
+];
+
+// CAMBRIDGE WRITING STUDIO PROMPTS
+const WRITING_PROMPTS = [
+  {
+    id: 'wr1',
+    level: 'A2',
+    title: 'رسالة قصيرة لصديق عن خطتك لتعلّم الإنجليزية',
+    enPrompt: 'Write a short email (40–70 words) to a friend telling them about your new daily English routine and inviting them to practice with you.',
+    minWords: 35,
+    keywords: ['usually', 'because', 'improve', 'practice', 'tomorrow'],
+    starters: ['Hi Omar, I hope you are doing well.', 'I started a new routine because...', 'Would you like to practice with me tomorrow?'],
+    model: 'Hi Omar, I hope you are doing well! I am writing because I started a new English study routine. I usually practice vocabulary and speaking for fifteen minutes every morning to improve my fluency. It is really fun! Would you like to practice a short dialogue with me tomorrow? Best, Karim.'
+  },
+  {
+    id: 'wr2',
+    level: 'B1',
+    title: 'فقرة رأي: التعلّم الذاتي مقابل الفصول التقليدية',
+    enPrompt: 'Write a balanced paragraph (60–100 words) explaining whether self-study apps or traditional classrooms are more effective for speaking English.',
+    minWords: 55,
+    keywords: ['however', 'flexible', 'confidence', 'consistent', 'conclusion'],
+    starters: ['In my view, both methods have unique strengths.', 'However, self-study platforms are far more flexible...', 'In conclusion, combining both builds real confidence.'],
+    model: 'In my view, traditional classrooms provide great social interaction. However, modern self-study platforms are much more flexible and allow you to stay consistent every day. Practicing with audio shadowing and roleplay builds real confidence without fear of making mistakes. In conclusion, the smartest strategy is combining structured daily practice with live conversations whenever possible.'
+  },
+  {
+    id: 'wr3',
+    level: 'B2',
+    title: 'بريد إلكتروني رسمي لطلب توضيح أو تعديل موعد',
+    enPrompt: 'Write a polite formal email (70–110 words) to a project manager asking to reschedule a meeting and requesting clarification on two deliverables.',
+    minWords: 65,
+    keywords: ['regards', 'clarify', 'reschedule', 'unfortunately', 'appreciate'],
+    starters: ['Dear Mr. Hassan, I hope this email finds you well.', 'Unfortunately, due to an urgent deadline...', 'Could you please clarify the priorities?'],
+    model: 'Dear Mr. Hassan, I hope this email finds you well. Unfortunately, due to an overlapping client call, I will not be able to attend our Tuesday review. Would it be possible to reschedule the meeting to Wednesday afternoon? Additionally, could you please clarify which of the two deliverables requires our immediate priority? I would really appreciate your guidance. Kind regards, Tariq.'
+  }
+];
+
+// BERLITZ INTERACTIVE ROLEPLAY SCENARIOS (MULTI-TURN)
+const ROLEPLAY_SCENARIOS = [
+  {
+    id: 'rp1',
+    level: 'A2',
+    title: 'في المقهى (At the Coffee Shop)',
+    partner: 'Barista',
+    goal: 'اطلب قهوتك بطريقة مهذبة ومخصصة كمتحدث أصلي',
+    turns: [
+      {
+        bot: 'Hi there! Welcome to Brew & Co. What can I get started for you today?',
+        hint: 'أهلًا! مرحبًا بك في المقهى. ماذا تحب أن أجهز لك اليوم؟',
+        options: [
+          { text: 'Give me one coffee.', rating: 'أساسي', xp: 5, coach: 'مفهومة لكنها مباشرة جدًا في الإنجليزية. استخدم صيغة ألطف مثل Could I have أو I’d like.' },
+          { text: 'Could I have a medium iced latte with oat milk, please?', rating: 'طبيعي وممتاز', xp: 15, coach: 'ممتاز! استخدام "Could I have... please?" هو المعيار الذهبي للطلب المهذب في بريطانيا وأمريكا.' },
+          { text: 'I’ll take a medium iced latte—and could you make it light on sugar?', rating: 'احترافي جدًا', xp: 18, coach: 'رائع! استخدام "I’ll take" مع تخصيص الطلب "light on sugar" يبدو كمتحدث أصلي تمامًا.' }
+        ]
+      },
+      {
+        bot: 'Sure thing! Would you like that for here or to go?',
+        hint: 'بالتأكيد! هل تريدها هنا أم سفري؟',
+        options: [
+          { text: 'To go, please. I am heading to a meeting.', rating: 'طبيعي وممتاز', xp: 15, coach: 'إجابة سريعة وطبيعية ومثالية لأسلوب بيرليتز التواصلي.' },
+          { text: 'For here, please—do you have a quiet table near an outlet?', rating: 'احترافي جدًا', xp: 18, coach: 'عظيم! outlet (أو socket في البريطانية) كلمة عملية جدًا في المقاهي.' },
+          { text: 'I want take it outside.', rating: 'أساسي', xp: 5, coach: 'التركيب الأدق هو: "To go, please" في أمريكا أو "Takeaway, please" في بريطانيا.' }
+        ]
+      },
+      {
+        bot: 'Perfect! That comes to $4.50. Will you be paying by card or cash?',
+        hint: 'ممتاز! الحساب 4.50 دولار. هل ستدفع بالبطاقة أم نقدًا؟',
+        options: [
+          { text: 'By card, please. Can I tap here?', rating: 'احترافي جدًا', xp: 18, coach: 'رائع! "tap" هو الفعل الحديث للدفع اللاتلامسي بالبطاقة.' },
+          { text: 'I will pay cash. Keep the change!', rating: 'طبيعي وممتاز', xp: 15, coach: 'عبارة أصيلة جدًا ومهذبة: "Keep the change!"' },
+          { text: 'I use card.', rating: 'أساسي', xp: 5, coach: 'الأفضل: "By card, please" أو "I’ll pay by card".' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rp2',
+    level: 'A2',
+    title: 'في المطار والجوازات (Airport Check-in)',
+    partner: 'Check-in Agent',
+    goal: 'أنهِ إجراءات السفر واطلب مقعدًا بجانب النافذة بلباقة',
+    turns: [
+      {
+        bot: 'Good morning! May I see your passport and booking reference, please?',
+        hint: 'صباح الخير! هل يمكنني رؤية جواز سفرك ورقم الحجز من فضلك؟',
+        options: [
+          { text: 'Here you go. It’s on my phone as well if you need it.', rating: 'طبيعي وممتاز', xp: 15, coach: '"Here you go" عبارة يومية ممتازة عند تسليم أي شيء باليد!' },
+          { text: 'Take passport.', rating: 'أساسي', xp: 5, coach: 'استبدلها دائمًا بـ "Here you go" أو "Certainly, here it is".' },
+          { text: 'Of course, here is my passport. I already checked in online.', rating: 'احترافي جدًا', xp: 18, coach: 'ممتاز، تعكس ثقة وطلاقة عالية في إجراءات السفر.' }
+        ]
+      },
+      {
+        bot: 'Thank you. Are you checking any bags today, and do you have a seat preference?',
+        hint: 'شكرًا لك. هل ستشحن حقائب اليوم، وهل تفضل مقعدًا معينًا؟',
+        options: [
+          { text: 'Just one suitcase. If possible, I’d prefer a window seat.', rating: 'احترافي جدًا', xp: 18, coach: '"If possible, I’d prefer..." من أرقى طرق التعبير عن التفضيل.' },
+          { text: 'No checked bags, only carry-on. An aisle seat works great.', rating: 'طبيعي وممتاز', xp: 15, coach: 'مفردات سفر أساسية: carry-on (حقيبة يد)، aisle seat (مقعد الممر).' },
+          { text: 'I have big bag, give me window.', rating: 'أساسي', xp: 5, coach: 'الأصح: "I have one bag to check, and a window seat if available."' }
+        ]
+      },
+      {
+        bot: 'All set! You’re in seat 14A. Boarding starts at Gate B7 at 10:15.',
+        hint: 'كل شيء جاهز! مقعدك 14A، والصعود من البوابة B7 الساعة 10:15.',
+        options: [
+          { text: 'Thanks a lot! Is the flight currently on schedule?', rating: 'احترافي جدًا', xp: 18, coach: 'سؤال ذكي باستخدام كلمة أكسفورد "on schedule"!' },
+          { text: 'Great, thank you. How far is Gate B7 from here?', rating: 'طبيعي وممتاز', xp: 15, coach: 'سؤال عملي ممتاز وطبيعي جدًا.' },
+          { text: 'Okay bye.', rating: 'أساسي', xp: 5, coach: 'جرب إضافة شكر واضح: "Thank you so much for your help!"' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rp3',
+    level: 'B1',
+    title: 'مقابلة عمل (Job Interview)',
+    partner: 'Hiring Manager',
+    goal: 'تحدث عن نفسك ونقاط قوتك بثقة ووضوح احترافي',
+    turns: [
+      {
+        bot: 'Thanks for joining us today! To start off, could you tell me a little about yourself?',
+        hint: 'شكرًا لانضمامك اليوم! للبداية، هل يمكنك التحدث قليلًا عن نفسك؟',
+        options: [
+          { text: 'My name is Ali and I want this job because I need experience.', rating: 'أساسي', xp: 6, coach: 'في المقابلات ركّز على القيمة التي تضيفها للشركة، وليس فقط حاجتك للعمل.' },
+          { text: 'I have a background in solving practical problems and I thrive in collaborative teams.', rating: 'طبيعي وممتاز', xp: 16, coach: 'عبارة رائعة جدًا: "I thrive in collaborative teams".' },
+          { text: 'I’m passionate about continuous improvement, and over the past three years I’ve focused on delivering measurable results.', rating: 'احترافي جدًا', xp: 20, coach: 'إجابة بمستوى B2/C1 مذهلة: واضحة، مركزة على الإنجاز، وتترك انطباعًا قياديًا!' }
+        ]
+      },
+      {
+        bot: 'Impressive! What would you say is your biggest strength when facing a tight deadline?',
+        hint: 'رائع! ما هي أكبر نقطة قوة لديك عند مواجهة موعد نهائي ضيق؟',
+        options: [
+          { text: 'I stay calm under pressure and break large goals into clear daily milestones.', rating: 'احترافي جدًا', xp: 20, coach: 'تعبير ذهبي: "break large goals into clear milestones".' },
+          { text: 'I communicate early with my team so there are no surprises.', rating: 'طبيعي وممتاز', xp: 16, coach: 'ممتازة جدًا وتعكس نضجًا مهنيًا عاليًا.' },
+          { text: 'I work very hard and don’t sleep.', rating: 'أساسي', xp: 6, coach: 'تجنب المبالغة؛ مديرو التوظيف يفضّلون التنظيم والتواصل الفعّال.' }
+        ]
+      },
+      {
+        bot: 'That’s a great mindset. Do you have any questions for us?',
+        hint: 'هذه عقلية رائعة. هل لديك أي أسئلة لنا؟',
+        options: [
+          { text: 'No, everything is clear.', rating: 'أساسي', xp: 5, coach: 'دائمًا جهّز سؤالًا واحدًا على الأقل يظهر اهتمامك الحقيقي بالدور!' },
+          { text: 'Yes! What does success look like in this role during the first 90 days?', rating: 'احترافي جدًا', xp: 20, coach: 'واحد من أقوى أسئلة مقابلات العمل في العالم بالإنجليزية!' },
+          { text: 'Could you tell me more about how the team collaborates day to day?', rating: 'طبيعي وممتاز', xp: 16, coach: 'سؤال ذكي واحترافي جدًا.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rp4',
+    level: 'B2',
+    title: 'اجتماع عمل ومناقشة فكرة (Business Meeting)',
+    partner: 'Team Lead',
+    goal: 'أعطِ تحديثًا واضحًا واعترض بلباقة دبلوماسية على فكرة',
+    turns: [
+      {
+        bot: 'Morning everyone! We’re considering launching the new feature tomorrow without extra testing. Thoughts?',
+        hint: 'صباح الخير! نفكر في إطلاق الميزة الجديدة غدًا دون اختبارات إضافية. ما آراؤكم؟',
+        options: [
+          { text: 'That is a bad idea, it will break.', rating: 'أساسي', xp: 6, coach: 'مباشرة أكثر من اللازم وقد تبدو حادة. في الأعمال نستخدم أسلوبًا دبلوماسيًا.' },
+          { text: 'I see the urgency, however I’m concerned that skipping testing might create risks.', rating: 'طبيعي وممتاز', xp: 16, coach: 'رائعة! تعترف بأهمية الوقت ثم تعرض قلقك بموضوعية.' },
+          { text: 'That’s an interesting perspective. To mitigate risk, could we run a quick pilot with 10% of users first?', rating: 'احترافي جدًا', xp: 20, coach: 'مستوى تنفيذي ممتاز: استخدمت mitigate risk واقترحت بديلًا عمليًا!' }
+        ]
+      },
+      {
+        bot: 'Fair point! A quick pilot sounds pragmatic. How long would that take to coordinate?',
+        hint: 'نقطة وجيهة! التجربة السريعة تبدو عملية. كم وقتًا ستستغرق للتنسيق؟',
+        options: [
+          { text: 'We can streamline the process and have real feedback within 48 hours.', rating: 'احترافي جدًا', xp: 20, coach: 'توظيف ممتاز لكلمات متقدمة: streamline و real feedback.' },
+          { text: 'Probably two days, and I’ll send everyone a clear update tomorrow.', rating: 'طبيعي وممتاز', xp: 16, coach: 'واضحة ومحددة ومطمئنة للفريق.' },
+          { text: 'Maybe soon, I don’t know.', rating: 'أساسي', xp: 5, coach: 'دائمًا أعطِ تقديرًا زمنيًا تقريبيًا واضحًا.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rp5',
+    level: 'B1',
+    title: 'عند الطبيب (Doctor Visit)',
+    partner: 'Doctor',
+    goal: 'اشرح أعراضك بوضوح واطرح أسئلة عن العلاج',
+    turns: [
+      {
+        bot: 'Hello! What brings you in today? How have you been feeling?',
+        hint: 'مرحبًا! ما الذي أتى بك اليوم؟ كيف تشعر؟',
+        options: [
+          { text: 'I have had a sore throat and a slight fever since yesterday morning.', rating: 'احترافي جدًا', xp: 18, coach: 'دقة طبية مثالية: مضارع تام مع since لأن العَرَض ما زال مستمرًا!' },
+          { text: 'I’ve been feeling exhausted and I have a mild headache.', rating: 'طبيعي وممتاز', xp: 15, coach: 'أسلوب ممتاز لوصف الإرهاق والصداع الخفيف.' },
+          { text: 'My body hurts, very sick.', rating: 'أساسي', xp: 5, coach: 'حدد مكان الأعراض ومدتها لتواصل أدق.' }
+        ]
+      },
+      {
+        bot: 'I see. It looks like a mild viral infection. Make sure you rest and stay hydrated.',
+        hint: 'فهمت. يبدو أنه التهاب فيروسي خفيف. احرص على الراحة وشرب السوائل.',
+        options: [
+          { text: 'Should I take this medicine after meals, and are there any side effects?', rating: 'احترافي جدًا', xp: 18, coach: 'سؤال مهم جدًا بكلمتين عمليتين: after meals و side effects.' },
+          { text: 'Got it, thank you. How long until I start feeling better?', rating: 'طبيعي وممتاز', xp: 15, coach: 'سؤال طبيعي جدًا ومفيد.' },
+          { text: 'Okay thanks doctor.', rating: 'أساسي', xp: 6, coach: 'يمكنك طرح سؤال عن الجرعة أو مدة التعافي لتثبيت الفهم.' }
+        ]
+      }
+    ]
+  }
+];
+
+// BERLITZ SHADOWING STUDIO PHRASES
+const SHADOWING_PHRASES = [
+  { id: 'sh1', cat: 'Casual', en: 'Wait a second—let me think about that for a moment.', stress: 'WAIT a SECond — let me THINK about that for a MOment.', ar: 'انتظر لحظة — دعني أفكر في الأمر قليلًا.' },
+  { id: 'sh2', cat: 'Casual', en: 'Honestly, that makes a lot of sense to me.', stress: 'HONestly, that makes a LOT of SENSE to me.', ar: 'بصراحة، هذا منطقي جدًا بالنسبة لي.' },
+  { id: 'sh3', cat: 'Casual', en: 'I didn’t catch that—could you say it one more time?', stress: 'I DIDn’t CATCH that — could you SAY it ONE more TIME?', ar: 'لم أفهم ذلك جيدًا — هل يمكنك إعادته مرة أخرى؟' },
+  { id: 'sh4', cat: 'Business', en: 'Let’s make sure we’re all on the same page.', stress: 'LET’S make SURE we’re ALL on the SAME PAGE.', ar: 'لنتأكد أننا جميعًا متفقون على نفس الفهم.' },
+  { id: 'sh5', cat: 'Business', en: 'I’ll follow up with you by the end of the day.', stress: 'I’ll FOLlow UP with you by the END of the DAY.', ar: 'سأتابع معك قبل نهاية اليوم.' },
+  { id: 'sh6', cat: 'Business', en: 'From my perspective, consistency is the key to growth.', stress: 'From my perSPECtive, conSIStency is the KEY to GROWTH.', ar: 'من منظوري، الاستمرارية هي مفتاح التطور.' },
+  { id: 'sh7', cat: 'Travel', en: 'Could you point me in the direction of the train station?', stress: 'Could you POINT me in the diRECtion of the TRAIN station?', ar: 'هل يمكنك إرشادي إلى اتجاه محطة القطار؟' },
+  { id: 'sh8', cat: 'Travel', en: 'Is there any chance I could get a late checkout?', stress: 'Is there ANY chance I could get a LATE CHECKout?', ar: 'هل هناك إمكانية لتأخير موعد المغادرة قليلًا؟' },
+  { id: 'sh9', cat: 'Fluency', en: 'Every mistake I make brings me one step closer to fluency.', stress: 'EVery misTAKE I make brings me ONE step CLOser to FLUency.', ar: 'كل خطأ أقع فيه يقربني خطوة من الطلاقة.' },
+  { id: 'sh10', cat: 'Fluency', en: 'I prefer thinking directly in English instead of translating.', stress: 'I preFER THINKing diRECTly in ENGlish inSTEAD of TRANSlatIng.', ar: 'أفضل التفكير بالإنجليزية مباشرة بدلًا من الترجمة.' }
+];
+
+// BERLITZ RAPID-RESPONSE "THINK IN ENGLISH" PROMPTS
+const RAPID_PROMPTS = [
+  { q: 'Someone asks: "How’s your week going so far?"', hint: 'ردّ بجملة طبيعية إيجابية أو متوازنة + سؤال بالمثل.', sample: 'Pretty busy, but productive! How about yours?' },
+  { q: 'Your colleague talks too fast on a Zoom call.', hint: 'اطلب منه الإبطاء بلباقة دون إحراج.', sample: 'Sorry to interrupt—could you slow down just a little bit?' },
+  { q: 'A friend invites you to dinner, but you are exhausted.', hint: 'اعتذر بلطف واقترح موعدًا آخر.', sample: 'I’d love to, but I’m really beat today. Could we do Friday instead?' },
+  { q: 'You need 5 extra minutes before joining a meeting.', hint: 'اكتب رسالة سريعة ومهنية.', sample: 'Running five minutes behind—I’ll join you shortly!' },
+  { q: 'Someone compliments your English speaking!', hint: 'اشكرهم بتواضع وثقة.', sample: 'Thank you so much! I’ve been practicing consistently every day.' },
+  { q: 'You forgot a word while speaking in English.', hint: 'اشرح المعنى بكلمات أخرى بدل الصمت!', sample: 'I can’t recall the exact word right now, I mean the tool you use to...' }
+];
+
+// TEXTBOOKS VS NATIVES (Idioms & Phrasal Verbs)
+const TEXTBOOK_VS_NATIVE = [
+  { id: 'tv1', textbook: 'I am very tired.', native: 'I’m exhausted. / I’m beat.', ar: 'أنا منهك تمامًا.', ctx: 'Casual' },
+  { id: 'tv2', textbook: 'I understand completely.', native: 'That makes total sense. / Got it!', ar: 'هذا منطقي جدًا / فهمت تمامًا.', ctx: 'Everyday' },
+  { id: 'tv3', textbook: 'Can you wait a minute?', native: 'Give me a sec. / Hang on a moment.', ar: 'أعطني ثانية / انتظر لحظة.', ctx: 'Casual' },
+  { id: 'tv4', textbook: 'I will contact you later.', native: 'I’ll get back to you shortly.', ar: 'سأعود إليك بالتفاصيل قريبًا.', ctx: 'Business' },
+  { id: 'tv5', textbook: 'It is very easy.', native: 'It’s a piece of cake. / It’s super straightforward.', ar: 'إنه سهل جدًا.', ctx: 'Idiom' },
+  { id: 'tv6', textbook: 'Let us start the meeting.', native: 'Let’s kick things off.', ar: 'لنبدأ الآن.', ctx: 'Business' },
+  { id: 'tv7', textbook: 'I agree with you completely.', native: 'I couldn’t agree more. / Spot on!', ar: 'أوافقك الرأي تمامًا!', ctx: 'Natural' },
+  { id: 'tv8', textbook: 'Do not worry about it.', native: 'No worries at all! / Don’t sweat it.', ar: 'لا تقلق أبدًا بشأن ذلك.', ctx: 'Casual' },
+  { id: 'tv9', textbook: 'I need to cancel our plan.', native: 'I’m afraid I have to call it off.', ar: 'للأسف سأضطر لإلغاء الموعد.', ctx: 'Phrasal Verb' },
+  { id: 'tv10', textbook: 'Explain it briefly.', native: 'Could you give me the quick rundown?', ar: 'ممكن تعطيني ملخصًا سريعًا؟', ctx: 'Business' },
+  { id: 'tv11', textbook: 'I am very busy today.', native: 'My schedule is completely packed today.', ar: 'جدولي مزدحم تمامًا اليوم.', ctx: 'Natural' },
+  { id: 'tv12', textbook: 'Good luck!', native: 'Break a leg! / You’ve got this!', ar: 'بالتوفيق! أنت قدّها!', ctx: 'Idiom' }
+];
+
+// CEFR PLACEMENT TEST (10 Graded Questions)
+const PLACEMENT_QUESTIONS = [
+  { level: 'A1', q: 'My brother _____ in Alexandria.', opts: ['live', 'lives', 'living', 'to live'], ans: 1 },
+  { level: 'A1', q: 'Choose the correct question:', opts: ['Where you work?', 'Where do you work?', 'Where does you work?', 'Where working you?'], ans: 1 },
+  { level: 'A2', q: 'I _____ that film last night.', opts: ['have seen', 'see', 'saw', 'seen'], ans: 2 },
+  { level: 'A2', q: 'This phone is _____ than my old one.', opts: ['more fast', 'faster', 'fastest', 'fast'], ans: 1 },
+  { level: 'B1', q: 'If I study every day, I _____ speak much more fluently.', opts: ['will', 'would', 'am', 'did'], ans: 0 },
+  { level: 'B1', q: 'She has lived here _____ 2021.', opts: ['for', 'since', 'ago', 'during'], ans: 1 },
+  { level: 'B2', q: 'By the time we arrived, the presentation _____ already started.', opts: ['has', 'had', 'was', 'did'], ans: 1 },
+  { level: 'B2', q: 'He missed the train, so he _____ be late for the meeting.', opts: ['can’t', 'might', 'shouldn’t to', 'mustn’t'], ans: 1 },
+  { level: 'C1', q: 'Not only _____ the deadline, but she also exceeded expectations.', opts: ['she met', 'did she meet', 'met she', 'she did meet'], ans: 1 },
+  { level: 'C1', q: 'We took a _____ approach to streamline the workflow and mitigate risks.', opts: ['pragmatic', 'ambiguous', 'hesitant', 'fragile'], ans: 0 }
+];
+
+// ACHIEVEMENT BADGES
+const ACHIEVEMENTS = [
+  { id: 'first_xp', title: 'أول خطوة واثقة', desc: 'اكسب أول 20 نقطة خبرة XP', icon: '★', check: s => s.xp >= 20 },
+  { id: 'vocab_10', title: 'جامع مفردات أكسفورد', desc: 'راجع 5 كلمات بنظام التكرار المتباعد', icon: '📚', check: s => Object.keys(s.srs).length >= 5 },
+  { id: 'grammar_1', title: 'أساس كامبريدج المتين', desc: 'أكمل أول درس قواعد في السياق', icon: '🎓', check: s => s.completedGrammar.length >= 1 },
+  { id: 'roleplay_1', title: 'متحدث بيرليتز الجريء', desc: 'أكمل أول سيناريو محادثة تفاعلية', icon: '💬', check: s => s.completedRoleplays.length >= 1 },
+  { id: 'reading_1', title: 'قارئ تحليلي', desc: 'أكمل أول قطعة قراءة وفهم', icon: '📖', check: s => s.completedReadings.length >= 1 },
+  { id: 'notebook_3', title: 'صاحب الدفتر الذكي', desc: 'احفظ 3 كلمات أو تعبيرات في دفترك', icon: '🔖', check: s => s.savedNotebook.length >= 3 },
+  { id: 'xp_250', title: 'همّة احترافية', desc: 'اجمع 250 نقطة خبرة XP', icon: '🔥', check: s => s.xp >= 250 },
+  { id: 'placement_done', title: 'بداية ذكية', desc: 'أكمل اختبار تحديد المستوى CEFR', icon: '🧭', check: s => Boolean(s.placementResult) }
+];
+
+/* =========================================================
+   2. STATE & PERSISTENCE (localStorage)
+   ========================================================= */
+
+const STORAGE_KEY = 'itqan_english_platform_v1';
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function defaultState() {
+  return {
+    userName: 'متعلّم إتقان',
+    level: 'B1',
+    accent: 'en-GB',
+    dailyGoalXp: 100,
+    xp: 0,
+    todayXp: 0,
+    lastActiveDate: todayStr(),
+    streak: 1,
+    skills: { vocab: 18, grammar: 15, reading: 12, writing: 10, listening: 14, speaking: 12 },
+    srs: {}, // wordId -> { reps, interval, ease, due }
+    completedGrammar: [],
+    completedReadings: [],
+    completedRoleplays: [],
+    practicedShadow: [],
+    savedNotebook: [], // { id, en, ar, type, note }
+    customWords: [],
+    dailyDone: { oxford: false, cambridge: false, berlitz: false, drill: false },
+    weeklyXp: [35, 55, 40, 80, 65, 90, 0], // last 7 days ending today
+    achievements: [],
+    writingDrafts: {},
+    placementResult: null
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(defaultState(), parsed);
+    merged.skills = Object.assign(defaultState().skills, parsed.skills || {});
+    merged.dailyDone = Object.assign(defaultState().dailyDone, parsed.dailyDone || {});
+    // Daily rollover check
+    const t = todayStr();
+    if (merged.lastActiveDate !== t) {
+      const prev = new Date(merged.lastActiveDate);
+      const curr = new Date(t);
+      const diffDays = Math.round((curr - prev) / 86400000);
+      if (diffDays === 1) {
+        merged.streak = (merged.streak || 1) + 1;
+      } else if (diffDays > 1) {
+        merged.streak = 1;
+      }
+      merged.todayXp = 0;
+      merged.dailyDone = { oxford: false, cambridge: false, berlitz: false, drill: false };
+      merged.weeklyXp = [...(merged.weeklyXp || [0,0,0,0,0,0,0]).slice(1), 0];
+      merged.lastActiveDate = t;
+    }
+    return merged;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateChrome();
+}
+
+function getAllWords() {
+  return [...OXFORD_WORDS, ...(state.customWords || [])];
+}
+
+function getRankTitle(xp) {
+  if (xp >= 1200) return 'متحدث طلق (Master)';
+  if (xp >= 600)  return 'متقدم واثق (Pro)';
+  if (xp >= 250)  return 'متعلم متمكّن (Rising)';
+  if (xp >= 80)   return 'متعلم مثابر (Active)';
+  return 'متعلم طموح (Starter)';
+}
+
+function addXp(amount, skillKey, reason, dailySlot) {
+  state.xp += amount;
+  state.todayXp += amount;
+  if (state.weeklyXp && state.weeklyXp.length === 7) {
+    state.weeklyXp[6] = state.todayXp;
+  }
+  if (skillKey && state.skills[skillKey] !== undefined) {
+    state.skills[skillKey] = Math.min(100, state.skills[skillKey] + Math.max(2, Math.round(amount / 4)));
+  }
+  if (dailySlot) state.dailyDone[dailySlot] = true;
+  checkAchievements();
+  saveState();
+  showToast(`+${amount} XP — ${reason}`, 'success');
+}
+
+function checkAchievements() {
+  for (const a of ACHIEVEMENTS) {
+    if (!state.achievements.includes(a.id) && a.check(state)) {
+      state.achievements.push(a.id);
+      setTimeout(() => showToast(`🏆 شارة جديدة: ${a.title}`, 'primary'), 350);
+    }
+  }
+}
+
+function getDueWords() {
+  const now = Date.now();
+  return getAllWords().filter(w => {
+    const rec = state.srs[w.id];
+    return !rec || rec.due <= now;
+  });
+}
+
+/* =========================================================
+   3. SPEECH SYNTHESIS (UK/US) & RECOGNITION
+   ========================================================= */
+
+let speechVoices = [];
+if ('speechSynthesis' in window) {
+  const loadV = () => { speechVoices = window.speechSynthesis.getVoices(); };
+  loadV();
+  window.speechSynthesis.onvoiceschanged = loadV;
+}
+
+function speak(text, rate = 1.0, forceLang = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('متصفحك الحالي لا يدعم النطق الصوتي الآلي.', 'warning');
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const targetLang = forceLang || state.accent || 'en-GB';
+    u.lang = targetLang;
+    u.rate = rate;
+    const exact = speechVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase());
+    const family = speechVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    if (exact) u.voice = exact;
+    else if (family) u.voice = family;
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    showToast('تعذّر تشغيل الصوت حاليًا.', 'warning');
+  }
+}
+
+function setAccent(acc) {
+  state.accent = acc;
+  saveState();
+  showToast(acc === 'en-GB' ? 'تم اختيار اللكنة البريطانية (Oxford UK)' : 'تم اختيار اللكنة الأمريكية (US)', 'primary');
+}
+
+function startVoiceInput(targetInputId, statusElId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const statusEl = document.getElementById(statusElId);
+  if (!SR) {
+    if (statusEl) statusEl.textContent = 'التعرف الصوتي غير مدعوم هنا — يمكنك الكتابة مباشرة أو استخدام زر التمرين.';
+    showToast('المتصفح لا يدعم الميكروفون هنا؛ يمكنك الكتابة بدلًا منه.', 'warning');
+    return;
+  }
+  try {
+    const rec = new SR();
+    rec.lang = state.accent || 'en-GB';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (statusEl) statusEl.textContent = 'جاري الاستماع... تحدّث بالإنجليزية الآن';
+    rec.onresult = (ev) => {
+      const transcript = ev.results[0][0].transcript;
+      const input = document.getElementById(targetInputId);
+      if (input) input.value = transcript;
+      if (statusEl) statusEl.textContent = `تم الالتقاط: "${transcript}"`;
+    };
+    rec.onerror = () => {
+      if (statusEl) statusEl.textContent = 'لم يتم التقاط الصوت — تأكد من إذن الميكروفون أو اكتب إجابتك.';
+    };
+    rec.start();
+  } catch (e) {
+    if (statusEl) statusEl.textContent = 'تعذّر بدء الميكروفون.';
+  }
+}
+
+/* =========================================================
+   4. UI HELPERS, TOASTS, MODALS & FOCUS TIMER
+   ========================================================= */
+
+let currentSection = 'home';
+let currentTab = 'default';
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function jsArg(str) {
+  return escapeHtml(JSON.stringify(String(str == null ? '' : str)));
+}
+
+function showToast(msg, tone = 'primary') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const toneClass = tone === 'success' ? 'soft-tint-success border-success-soft'
+    : tone === 'warning' ? 'soft-tint-warning border-warning-soft'
+    : tone === 'error' ? 'soft-tint-error border-error-soft'
+    : 'soft-tint-primary border-primary-soft';
+  el.className = `pointer-events-auto card-surface ${toneClass} px-3.5 py-2.5 text-xs font-bold shadow-lg toast-enter bg-[var(--card)]`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+}
+
+function toggleSidebar(open) {
+  const s = document.getElementById('app-sidebar');
+  const b = document.getElementById('sidebar-backdrop');
+  if (open) {
+    s.classList.remove('translate-x-full');
+    b.classList.remove('hidden');
+  } else {
+    s.classList.add('translate-x-full');
+    b.classList.add('hidden');
+  }
+}
+
+function updateChrome() {
+  document.getElementById('header-xp').textContent = state.xp;
+  document.getElementById('header-streak').textContent = state.streak;
+  document.getElementById('sidebar-level-pill').textContent = state.level;
+  document.getElementById('sidebar-rank').textContent = getRankTitle(state.xp);
+  const pct = Math.min(100, Math.round((state.todayXp / Math.max(1, state.dailyGoalXp)) * 100));
+  document.getElementById('sidebar-daily-label').textContent = `${state.todayXp} / ${state.dailyGoalXp} XP`;
+  document.getElementById('sidebar-daily-bar').style.width = `${pct}%`;
+  const dueCount = getDueWords().length;
+  const dueBadge = document.getElementById('nav-due-badge');
+  if (dueCount > 0) {
+    dueBadge.textContent = dueCount;
+    dueBadge.classList.remove('hidden');
+  } else {
+    dueBadge.classList.add('hidden');
+  }
+  // Accent toggle buttons
+  const uk = document.getElementById('accent-uk');
+  const us = document.getElementById('accent-us');
+  if (state.accent === 'en-GB') {
+    uk.className = 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+    us.className = 'px-2.5 py-1 text-[var(--muted-foreground)] transition';
+  } else {
+    us.className = 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+    uk.className = 'px-2.5 py-1 text-[var(--muted-foreground)] transition';
+  }
+  // Active nav highlight
+  document.querySelectorAll('.nav-btn[data-section], .mobile-tab[data-section]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.section === currentSection);
+  });
+}
+
+function navigate(section, tab = null) {
+  currentSection = section;
+  if (tab) currentTab = tab;
+  else {
+    if (section === 'oxford') currentTab = 'flashcards';
+    else if (section === 'cambridge') currentTab = 'grammar';
+    else if (section === 'berlitz') currentTab = 'roleplay';
+    else if (section === 'progress') currentTab = 'analytics';
+    else currentTab = 'default';
+  }
+  toggleSidebar(false);
+  updateChrome();
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openPlacementQuick() {
+  navigate('cambridge', 'placement');
+}
+
+// Search Modal
+function openSearchModal() {
+  const m = document.getElementById('search-modal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  const inp = document.getElementById('global-search-input');
+  inp.value = '';
+  runGlobalSearch('');
+  setTimeout(() => inp.focus(), 50);
+}
+function closeSearchModal() {
+  const m = document.getElementById('search-modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+function runGlobalSearch(q) {
+  const box = document.getElementById('global-search-results');
+  const query = q.trim().toLowerCase();
+  const items = [];
+  getAllWords().forEach(w => {
+    if (!query || w.word.toLowerCase().includes(query) || w.ar.includes(query) || w.topic.toLowerCase().includes(query)) {
+      items.push({ badge: 'أكسفورد', title: w.word, sub: `${w.level} · ${w.ar}`, action: () => { closeSearchModal(); oxState.filterLevel = 'ALL'; oxState.search = w.word; navigate('oxford', 'library'); } });
+    }
+  });
+  GRAMMAR_LESSONS.forEach(g => {
+    if (!query || g.title.includes(query) || g.enTitle.toLowerCase().includes(query)) {
+      items.push({ badge: 'كامبريدج', title: g.title, sub: `${g.level} · ${g.enTitle}`, action: () => { closeSearchModal(); camState.grammarId = g.id; navigate('cambridge', 'grammar'); } });
+    }
+  });
+  ROLEPLAY_SCENARIOS.forEach(r => {
+    if (!query || r.title.toLowerCase().includes(query) || r.goal.includes(query)) {
+      items.push({ badge: 'بيرليتز', title: r.title, sub: `${r.level} · ${r.goal}`, action: () => { closeSearchModal(); bzState.rpId = r.id; bzState.turn = 0; bzState.history = []; bzState.finished = false; navigate('berlitz', 'roleplay'); } });
+    }
+  });
+  TEXTBOOK_VS_NATIVE.forEach(t => {
+    if (query && (t.native.toLowerCase().includes(query) || t.ar.includes(query))) {
+      items.push({ badge: 'تعبيرات', title: t.native, sub: t.ar, action: () => { closeSearchModal(); navigate('berlitz', 'idioms'); } });
+    }
+  });
+  const top = items.slice(0, 14);
+  if (!top.length) {
+    box.innerHTML = `<div class="text-center py-6 text-xs text-[var(--muted-foreground)]">لا توجد نتائج مطابقة لـ "${escapeHtml(q)}"</div>`;
+    return;
+  }
+  box.innerHTML = top.map((it, idx) => `
+    <button onclick="window._searchActions[${idx}]()" class="w-full text-right p-2.5 rounded-xl border border-transparent hover:border-[var(--border)] hover:bg-[var(--content)] flex items-center justify-between gap-2 transition">
+      <div class="min-w-0">
+        <div class="font-bold text-sm text-[var(--foreground)] truncate">${escapeHtml(it.title)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(it.sub)}</div>
+      </div>
+      <span class="px-2 py-0.5 rounded-md soft-tint-primary text-xs font-bold shrink-0">${it.badge}</span>
+    </button>
+  `).join('');
+  window._searchActions = top.map(i => i.action);
+}
+
+// Focus Timer
+let timerSeconds = 15 * 60;
+let timerInitial = 15 * 60;
+let timerInterval = null;
+
+function formatTimer(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+function syncTimerUI() {
+  const t = formatTimer(timerSeconds);
+  document.getElementById('header-timer-text').textContent = t;
+  document.getElementById('modal-timer-display').textContent = t;
+  document.getElementById('timer-start-btn').textContent = timerInterval ? 'إيقاف مؤقت' : 'ابدأ الجلسة';
+}
+function openTimerModal() {
+  syncTimerUI();
+  const m = document.getElementById('timer-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeTimerModal() {
+  const m = document.getElementById('timer-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function setTimerMinutes(mins) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerInitial = mins * 60;
+  timerSeconds = timerInitial;
+  syncTimerUI();
+}
+function resetTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerSeconds = timerInitial;
+  syncTimerUI();
+}
+function toggleTimerRunning() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  } else {
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        syncTimerUI();
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = timerInitial;
+        syncTimerUI();
+        addXp(25, 'listening', 'أكملت جلسة تركيز كاملة!', null);
+      }
+    }, 1000);
+  }
+  syncTimerUI();
+}
+
+// Glossary Modal for Reading words
+function openGlossaryWord(key) {
+  const g = READING_GLOSSARY[key];
+  if (!g) return;
+  document.getElementById('gloss-title').textContent = g.word;
+  document.getElementById('gloss-pos').textContent = g.pos;
+  document.getElementById('gloss-ar').textContent = g.ar;
+  document.getElementById('gloss-def').textContent = g.def;
+  document.getElementById('gloss-audio-btn').onclick = () => speak(g.word, 0.9);
+  document.getElementById('gloss-save-btn').onclick = () => {
+    saveToNotebook(`gloss_${g.word}`, g.word, g.ar, 'مفردة قراءة', g.def);
+    closeGlossaryModal();
+  };
+  const m = document.getElementById('glossary-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeGlossaryModal() {
+  const m = document.getElementById('glossary-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+
+function saveToNotebook(id, en, ar, type = 'كلمة', note = '') {
+  if (state.savedNotebook.some(item => item.id === id)) {
+    showToast('موجودة بالفعل في دفترك الشخصي.', 'warning');
+    return;
+  }
+  state.savedNotebook.unshift({ id, en, ar, type, note, savedAt: todayStr() });
+  checkAchievements();
+  saveState();
+  showToast(`تم الحفظ في الدفتر: ${en}`, 'success');
+}
+
+/* =========================================================
+   5. VIEW RENDERER DISPATCH
+   ========================================================= */
+
+function renderCurrentView() {
+  const titleEl = document.getElementById('page-title');
+  const subEl = document.getElementById('page-subtitle');
+  const main = document.getElementById('main-content');
+  main.classList.remove('fade-in');
+  void main.offsetWidth;
+  main.classList.add('fade-in');
+
+  if (currentSection === 'home') {
+    titleEl.textContent = 'الرئيسية وخطتي اليومية';
+    subEl.textContent = 'نظام تعليمي يجمع دقة أكسفورد، هيكلة كامبريدج، وطلاقة بيرليتز';
+    main.innerHTML = renderHome();
+  } else if (currentSection === 'oxford') {
+    titleEl.textContent = 'منظومة أكسفورد — المفردات والنطق';
+    subEl.textContent = 'Oxford 3000 بالتكرار المتباعد SM-2، معمل النطق والإملاء';
+    main.innerHTML = renderOxford();
+  } else if (currentSection === 'cambridge') {
+    titleEl.textContent = 'منظومة كامبريدج — القواعد والمهارات';
+    subEl.textContent = 'القواعد في السياق، القراءة التحليلية، الكتابة، واختبار CEFR';
+    main.innerHTML = renderCambridge();
+  } else if (currentSection === 'berlitz') {
+    titleEl.textContent = 'منظومة بيرليتز — المحادثة والانغماس';
+    subEl.textContent = 'سيناريوهات حقيقية، استوديو الظل الصوتي، وتدريب التفكير بالإنجليزية';
+    main.innerHTML = renderBerlitz();
+  } else if (currentSection === 'progress') {
+    titleEl.textContent = 'التقدم، الشارات والدفتر الشخصي';
+    subEl.textContent = 'تحليل مهاراتك الست، إنجازاتك، ومفرداتك المحفوظة';
+    main.innerHTML = renderProgress();
+  }
+}
+
+/* =========================================================
+   6. HOME DASHBOARD
+   ========================================================= */
+
+function renderHome() {
+  const dailyPct = Math.min(100, Math.round((state.todayXp / Math.max(1, state.dailyGoalXp)) * 100));
+  const ringR = 38;
+  const ringC = 2 * Math.PI * ringR;
+  const ringOffset = ringC - (dailyPct / 100) * ringC;
+  const dueCount = getDueWords().length;
+  const tasksDone = Object.values(state.dailyDone).filter(Boolean).length;
+
+  const skillMeta = [
+    { key: 'vocab', label: 'المفردات (Oxford)', color: 'var(--chart-1)' },
+    { key: 'grammar', label: 'القواعد (Cambridge)', color: 'var(--chart-2)' },
+    { key: 'reading', label: 'القراءة والفهم', color: 'var(--chart-3)' },
+    { key: 'writing', label: 'الكتابة الاحترافية', color: 'var(--chart-4)' },
+    { key: 'listening', label: 'الاستماع والنطق', color: 'var(--chart-5)' },
+    { key: 'speaking', label: 'المحادثة (Berlitz)', color: 'var(--chart-6)' }
+  ];
+
+  const missions = [
+    { done: state.dailyDone.oxford, pillar: 'أكسفورد', title: 'راجع 3–5 كلمات بالتكرار المتباعد', sub: `${dueCount} كلمة جاهزة للمراجعة الآن`, action: "navigate('oxford','flashcards')", color: 'soft-tint-c1' },
+    { done: state.dailyDone.cambridge, pillar: 'كامبريدج', title: 'أكمل درس قواعد أو قراءة واحدة', sub: `${state.completedGrammar.length}/${GRAMMAR_LESSONS.length} دروس قواعد مكتملة`, action: "navigate('cambridge','grammar')", color: 'soft-tint-c2' },
+    { done: state.dailyDone.berlitz, pillar: 'بيرليتز', title: 'خُض محادثة تفاعلية (Roleplay)', sub: `${state.completedRoleplays.length}/${ROLEPLAY_SCENARIOS.length} مواقف مكتملة`, action: "navigate('berlitz','roleplay')", color: 'soft-tint-c3' },
+    { done: state.dailyDone.drill, pillar: 'تشويق صوتي', title: 'تدريب إملاء أو ظل صوتي (Shadowing)', sub: 'ارفع دقة الأذن ونطق الجمل الطبيعية', action: "navigate('berlitz','shadowing')", color: 'soft-tint-accent' }
+  ];
+
+  return `
+    <!-- Hero Banner -->
+    <section class="card-surface p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div class="space-y-2.5 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-lg soft-tint-primary">المستوى: ${state.level} — ${CEFR_LABELS[state.level]}</span>
+          <span class="px-2.5 py-1 rounded-lg soft-tint-success">${tasksDone} / 4 مهام اليوم مكتملة</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--foreground)]">أهلًا بك في رحلتك نحو طلاقة إنجليزية حقيقية</h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          صُممت هذه المنصة لتمنحك <strong class="text-[var(--foreground)]">دقة أكسفورد</strong> في المفردات والنطق، و<strong class="text-[var(--foreground)]">عمق كامبريدج</strong> في القواعد والفهم، و<strong class="text-[var(--foreground)]">جراءة بيرليتز</strong> في المحادثة المباشرة — كلها في مكان واحد يحفظ تقدمك تلقائيًا.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button onclick="navigate('oxford','flashcards')" class="btn-primary px-4 py-2 text-sm">ابدأ جلسة اليوم</button>
+          <button onclick="navigate('cambridge','placement')" class="btn-secondary px-4 py-2 text-sm">${state.placementResult ? 'إعادة اختبار المستوى' : 'اختبار تحديد المستوى (دقيقتان)'}</button>
+        </div>
+      </div>
+
+      <!-- Daily XP Ring -->
+      <div class="flex items-center gap-4 shrink-0 self-center md:self-auto p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--border)]">
+        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="${ringR}" stroke="color-mix(in srgb, var(--foreground) 12%, transparent)" stroke-width="8" fill="none"/>
+          <circle cx="48" cy="48" r="${ringR}" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" fill="none"
+            stroke-dasharray="${ringC}" stroke-dashoffset="${ringOffset}" style="transition: stroke-dashoffset 0.5s ease;" />
+        </svg>
+        <div class="space-y-0.5 text-right">
+          <div class="text-2xl font-bold tabular-nums text-[var(--foreground)]">${dailyPct}%</div>
+          <div class="text-xs font-semibold text-[var(--primary)]">هدف اليوم</div>
+          <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${state.todayXp} / ${state.dailyGoalXp} XP</div>
+          <div class="text-xs text-[var(--muted-foreground)]">سلسلة ${state.streak} يوم</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The 3 Pillars Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <button onclick="navigate('oxford','flashcards')" class="card-surface card-interactive p-5 text-right space-y-3 flex flex-col justify-between">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg soft-tint-c1 text-xs font-bold ltr">OXFORD</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${dueCount} للمراجعة</span>
+          </div>
+          <h3 class="font-bold text-base text-[var(--foreground)]">أكسفورد: المفردات والنطق</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">بنك مفردات متدرج (A1–C1)، نطق بريطاني وأمريكي، تكرار متباعد SM-2، ومعمل نطق وإملاء تفاعلي.</p>
+        </div>
+        <div class="text-xs font-bold text-[var(--primary)] pt-1">افتح القسم ←</div>
+      </button>
+
+      <button onclick="navigate('cambridge','grammar')" class="card-surface card-interactive p-5 text-right space-y-3 flex flex-col justify-between">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg soft-tint-c2 text-xs font-bold ltr">CAMBRIDGE</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${state.completedGrammar.length}/${GRAMMAR_LESSONS.length} قواعد</span>
+          </div>
+          <h3 class="font-bold text-base text-[var(--foreground)]">كامبريدج: القواعد والمهارات</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">شرح قواعد واضح في السياق، قطع قراءة مع قاموس فوري، استوديو كتابة ذكي، واختبار تحديد مستوى.</p>
+        </div>
+        <div class="text-xs font-bold text-[var(--primary)] pt-1">افتح القسم ←</div>
+      </button>
+
+      <button onclick="navigate('berlitz','roleplay')" class="card-surface card-interactive p-5 text-right space-y-3 flex flex-col justify-between">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg soft-tint-c3 text-xs font-bold ltr">BERLITZ</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${state.completedRoleplays.length}/${ROLEPLAY_SCENARIOS.length} حوارات</span>
+          </div>
+          <h3 class="font-bold text-base text-[var(--foreground)]">بيرليتز: المحادثة والانغماس</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">محاكاة مواقف حياتية ومهنية، تدريب الظل الصوتي، تحدّي التفكير بالإنجليزية، و"الكتب مقابل الواقع".</p>
+        </div>
+        <div class="text-xs font-bold text-[var(--primary)] pt-1">افتح القسم ←</div>
+      </button>
+    </section>
+
+    <!-- Daily Missions + Skill Levels -->
+    <section class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div class="lg:col-span-3 card-surface p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">خطتك اليومية الذكية</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">متوازنة بين المنهجيات الثلاث</span>
+        </div>
+        <div class="space-y-2.5">
+          ${missions.map(m => `
+            <button onclick="${m.action}" class="w-full text-right p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${m.done ? 'soft-tint-success' : 'border border-[var(--border)] text-[var(--muted-foreground)]'}">
+                  ${m.done ? '✓' : '○'}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-[var(--foreground)] truncate ${m.done ? 'line-through opacity-70' : ''}">${m.title}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate">${m.sub}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md ${m.color} text-xs font-bold shrink-0">${m.pillar}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 card-surface p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">مؤشر مهاراتك الست</h3>
+          <button onclick="navigate('progress','analytics')" class="text-xs text-[var(--primary)] font-semibold hover:underline">التفاصيل</button>
+        </div>
+        <div class="space-y-3">
+          ${skillMeta.map(sk => {
+            const val = state.skills[sk.key] || 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-[var(--foreground)]">${sk.label}</span>
+                  <span class="tabular-nums font-bold text-[var(--muted-foreground)]">${val}%</span>
+                </div>
+                <div class="h-2 progress-track">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${val}%; background-color:${sk.color};"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- Word of the Moment -->
+    <section class="card-surface p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      ${(() => {
+        const dayIdx = new Date().getDate() % OXFORD_WORDS.length;
+        const w = OXFORD_WORDS[dayIdx];
+        const ipa = state.accent === 'en-GB' ? w.ipaUK : w.ipaUS;
+        return `
+          <div class="space-y-1 min-w-0">
+            <div class="text-xs font-bold text-[var(--primary)]">كلمة اليوم من أكسفورد (${w.level})</div>
+            <div class="flex flex-wrap items-baseline gap-2.5 ltr">
+              <span class="text-xl font-bold text-[var(--foreground)]">${w.word}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">${ipa}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">(${w.pos})</span>
+            </div>
+            <div class="text-sm font-semibold text-[var(--foreground)]">${w.ar}</div>
+            <div class="text-xs text-[var(--muted-foreground)] ltr">"${w.example}"</div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="speak(${jsArg(w.word + '. ' + w.example)}, 0.92)" class="btn-secondary px-3.5 py-2 text-xs">🔊 استمع</button>
+            <button onclick="saveToNotebook(${jsArg('w_' + w.id)},${jsArg(w.word)},${jsArg(w.ar)},'كلمة أكسفورد',${jsArg(w.example)})" class="btn-primary px-3.5 py-2 text-xs">حفظ</button>
+          </div>
+        `;
+      })()}
+    </section>
+  `;
+}
+
+/* =========================================================
+   7. OXFORD MODULE (Flashcards SRS, Library, Pronunciation, Dictation)
+   ========================================================= */
+
+let oxState = {
+  tab: 'flashcards',
+  cardIndex: 0,
+  flipped: false,
+  filterLevel: 'ALL',
+  search: '',
+  dictIdx: 0,
+  dictResult: null,
+  pronIdx: 0,
+  pronQuiz: null
+};
+
+function renderOxford() {
+  const validTabs = ['flashcards', 'library', 'pronunciation', 'dictation'];
+  if (validTabs.includes(currentTab)) oxState.tab = currentTab;
+
+  const tabsHtml = `
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-[var(--border)]">
+      ${[
+        ['flashcards', 'البطاقات الذكية (SRS)'],
+        ['library', 'مكتبة أكسفورد + كلماتي'],
+        ['pronunciation', 'معمل النطق (UK/US)'],
+        ['dictation', 'تحدّي الإملاء السمعي']
+      ].map(([id, label]) => `
+        <button onclick="navigate('oxford','${id}')" class="tab-pill ${oxState.tab === id ? 'active' : ''}">${label}</button>
+      `).join('')}
+    </div>
+  `;
+
+  let body = '';
+  if (oxState.tab === 'flashcards') body = renderOxfordFlashcards();
+  else if (oxState.tab === 'library') body = renderOxfordLibrary();
+  else if (oxState.tab === 'pronunciation') body = renderOxfordPronunciation();
+  else if (oxState.tab === 'dictation') body = renderOxfordDictation();
+
+  return `<div class="space-y-4">${tabsHtml}${body}</div>`;
+}
+
+function renderOxfordFlashcards() {
+  const words = getAllWords();
+  const due = getDueWords();
+  const pool = due.length > 0 ? due : words;
+  const idx = oxState.cardIndex % pool.length;
+  const w = pool[idx];
+  const ipa = state.accent === 'en-GB' ? w.ipaUK : w.ipaUS;
+  const masteredCount = Object.values(state.srs).filter(r => r.reps >= 2).length;
+
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div class="lg:col-span-2 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span>${due.length > 0 ? `كلمات جاهزة للمراجعة: ${due.length}` : 'أحسنت! أنهيت مراجعاتك — وضع التصفح الحر'}</span>
+          <span class="tabular-nums">بطاقة ${idx + 1} من ${pool.length}</span>
+        </div>
+
+        <div class="flashcard-scene">
+          <div id="ox-card-inner" class="flashcard-inner ${oxState.flipped ? 'is-flipped' : ''}">
+            <!-- Front -->
+            <div onclick="flipOxfordCard()" class="flashcard-face card-surface p-6 sm:p-8 min-h-[290px] flex flex-col items-center justify-center text-center gap-4 cursor-pointer">
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="px-2.5 py-0.5 rounded-lg soft-tint-c1 ltr">${w.level}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] ltr">${w.pos}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] ltr">${w.topic}</span>
+              </div>
+              <div class="text-4xl sm:text-5xl font-bold ltr text-[var(--foreground)] tracking-tight">${escapeHtml(w.word)}</div>
+              <div class="text-sm text-[var(--muted-foreground)] ltr">${escapeHtml(ipa || '')} · ${state.accent === 'en-GB' ? 'British' : 'American'}</div>
+              <div class="flex flex-wrap justify-center gap-2" onclick="event.stopPropagation()">
+                <button onclick="speak(${jsArg(w.word)}, 0.95)" class="btn-secondary px-3.5 py-2 text-xs">🔊 نطق طبيعي</button>
+                <button onclick="speak(${jsArg(w.word)}, 0.65)" class="btn-secondary px-3.5 py-2 text-xs">🐢 بطيء</button>
+                <button onclick="saveToNotebook(${jsArg('w_' + w.id)},${jsArg(w.word)},${jsArg(w.ar)},'كلمة أكسفورد',${jsArg(w.example)})" class="btn-secondary px-3 py-2 text-xs">🔖 حفظ</button>
+              </div>
+              <div class="text-xs text-[var(--primary)] font-semibold pt-2">اضغط على البطاقة لإظهار المعنى والمثال ↻</div>
+            </div>
+
+            <!-- Back -->
+            <div onclick="flipOxfordCard()" class="flashcard-face flashcard-back card-surface p-6 min-h-[290px] flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-lg font-bold ltr text-[var(--foreground)]">${escapeHtml(w.word)}</span>
+                <span class="px-2.5 py-0.5 rounded-lg soft-tint-primary text-xs font-bold">${w.level}</span>
+              </div>
+              <div class="space-y-2.5 text-right">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">المعنى العربي</div>
+                  <div class="text-xl font-bold text-[var(--primary)]">${escapeHtml(w.ar)}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">تعريف أكسفورد بالإنجليزية</div>
+                  <div class="text-sm text-[var(--foreground)] ltr">${escapeHtml(w.enDef)}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-semibold text-[var(--muted-foreground)]">مثال في السياق</span>
+                    <button onclick="event.stopPropagation(); speak(${jsArg(w.example)}, 0.92)" class="text-xs text-[var(--primary)] font-bold">🔊 استمع</button>
+                  </div>
+                  <div class="text-sm font-medium text-[var(--foreground)] ltr">${escapeHtml(w.example)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] ltr mt-1">Collocation: ${escapeHtml(w.collocation || '-')}</div>
+                </div>
+                ${w.tip ? `<div class="text-xs text-[var(--foreground)] soft-tint-warning rounded-lg px-3 py-2">💡 ${escapeHtml(w.tip)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SRS Rating Buttons -->
+        <div class="space-y-2">
+          <div class="text-xs text-center text-[var(--muted-foreground)]">قيّم تذكّرك ليحسب نظام <span class="font-bold">SM-2</span> موعد المراجعة القادم تلقائيًا:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="rateSrs('${w.id}', 1)" class="p-2.5 rounded-xl border border-error-soft soft-tint-error text-xs font-bold hover:opacity-90 transition">
+              <div>نسيتها (إعادة)</div><div class="font-normal mt-0.5">بعد دقيقة</div>
+            </button>
+            <button onclick="rateSrs('${w.id}', 2)" class="p-2.5 rounded-xl border border-warning-soft soft-tint-warning text-xs font-bold hover:opacity-90 transition">
+              <div>صعبة</div><div class="font-normal mt-0.5">غدًا</div>
+            </button>
+            <button onclick="rateSrs('${w.id}', 3)" class="p-2.5 rounded-xl border border-primary-soft soft-tint-primary text-xs font-bold hover:opacity-90 transition">
+              <div>جيدة (+6 XP)</div><div class="font-normal mt-0.5">3 أيام</div>
+            </button>
+            <button onclick="rateSrs('${w.id}', 4)" class="p-2.5 rounded-xl border border-success-soft soft-tint-success text-xs font-bold hover:opacity-90 transition">
+              <div>سهلة جدًا (+8 XP)</div><div class="font-normal mt-0.5">6 أيام+</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SRS Stats Sidebar -->
+      <div class="card-surface p-4 space-y-3">
+        <h3 class="font-bold text-sm">ملخص التكرار المتباعد (SM-2)</h3>
+        <div class="grid grid-cols-2 gap-2.5 text-center">
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <div class="text-2xl font-bold tabular-nums text-[var(--primary)]">${words.length}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">إجمالي الكلمات</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <div class="text-2xl font-bold tabular-nums text-[var(--success)]">${masteredCount}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">كلمات متقَنة</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1.5 leading-relaxed">
+          <div class="font-bold text-[var(--foreground)]">كيف تضاعف استفادتك؟</div>
+          <div>1. استمع للكلمة بلكنتك المفضّلة (UK أو US).</div>
+          <div>2. كرر المثال بصوت عالٍ مرة واحدة.</div>
+          <div>3. اختر التقييم بصدق ليذكرك النظام في الوقت المثالي.</div>
+        </div>
+        <button onclick="oxState.flipped=false; oxState.cardIndex++; renderCurrentView();" class="btn-secondary w-full py-2 text-xs">تخطّي للبطاقة التالية ←</button>
+      </div>
+    </div>
+  `;
+}
+
+function flipOxfordCard() {
+  oxState.flipped = !oxState.flipped;
+  const el = document.getElementById('ox-card-inner');
+  if (el) el.classList.toggle('is-flipped', oxState.flipped);
+}
+
+function rateSrs(wordId, quality) {
+  const prev = state.srs[wordId] || { reps: 0, interval: 1, ease: 2.5, due: 0 };
+  let { reps, interval, ease } = prev;
+  if (quality === 1) {
+    reps = 0; interval = 0; ease = Math.max(1.3, ease - 0.2);
+  } else if (quality === 2) {
+    reps = Math.max(1, reps); interval = 1; ease = Math.max(1.3, ease - 0.1);
+  } else if (quality === 3) {
+    reps += 1; interval = reps === 1 ? 3 : Math.round(interval * ease);
+  } else {
+    reps += 1; interval = reps === 1 ? 6 : Math.round(interval * ease * 1.3); ease += 0.1;
+  }
+  const dueMs = quality === 1 ? Date.now() + 60 * 1000 : Date.now() + interval * 86400000;
+  state.srs[wordId] = { reps, interval, ease, due: dueMs };
+  if (quality >= 3) addXp(quality === 4 ? 8 : 6, 'vocab', 'مراجعة مفردة أكسفورد', 'oxford');
+  else {
+    state.dailyDone.oxford = true;
+    saveState();
+    showToast('تمت جدولة الكلمة للمراجعة القريبة.', 'warning');
+  }
+  oxState.flipped = false;
+  oxState.cardIndex++;
+  renderCurrentView();
+}
+
+function renderOxfordLibrary() {
+  const q = oxState.search.trim().toLowerCase();
+  const list = getAllWords().filter(w => {
+    const okLv = oxState.filterLevel === 'ALL' || w.level === oxState.filterLevel;
+    const okQ = !q || w.word.toLowerCase().includes(q) || w.ar.includes(q) || w.topic.toLowerCase().includes(q);
+    return okLv && okQ;
+  });
+
+  return `
+    <div class="card-surface p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <input type="text" value="${escapeHtml(oxState.search)}" oninput="oxState.search=this.value; renderCurrentView();" placeholder="ابحث عن كلمة أو موضوع..." class="px-3.5 py-2 rounded-xl text-sm flex-1" />
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${['ALL', ...CEFR_ORDER].map(lv => `
+            <button onclick="oxState.filterLevel='${lv}'; renderCurrentView();" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${oxState.filterLevel === lv ? 'soft-tint-primary border-primary-soft' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${lv === 'ALL' ? 'الكل' : lv}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Add Custom Word Form -->
+      <details class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+        <summary class="text-xs font-bold text-[var(--primary)] cursor-pointer">+ أضف كلمتك الخاصة إلى قاموس أكسفورد والبطاقات الذكية</summary>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-3">
+          <input id="cw-word" type="text" placeholder="الكلمة بالإنجليزية (e.g. breakthrough)" class="px-3 py-2 rounded-lg text-xs ltr" />
+          <input id="cw-ar" type="text" placeholder="المعنى بالعربية" class="px-3 py-2 rounded-lg text-xs" />
+          <input id="cw-ex" type="text" placeholder="مثال جملة (اختياري)" class="px-3 py-2 rounded-lg text-xs ltr" />
+          <div class="flex gap-2">
+            <select id="cw-level" class="px-2.5 py-2 rounded-lg text-xs">
+              ${CEFR_ORDER.map(l => `<option value="${l}" ${l === state.level ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+            <button onclick="addCustomWord()" class="btn-primary px-3 py-2 text-xs flex-1">إضافة</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      ${list.map(w => {
+        const ipa = state.accent === 'en-GB' ? w.ipaUK : w.ipaUS;
+        const rec = state.srs[w.id];
+        return `
+          <div class="card-surface p-4 flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-2 ltr">
+                  <span class="font-bold text-lg text-[var(--foreground)]">${escapeHtml(w.word)}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(ipa || '')}</span>
+                </div>
+                <div class="text-sm font-bold text-[var(--primary)] mt-0.5">${escapeHtml(w.ar)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-md soft-tint-c1 text-xs font-bold ltr">${w.level}</span>
+                ${rec && rec.reps >= 2 ? `<span class="px-2 py-0.5 rounded-md soft-tint-success text-xs font-bold">متقنة</span>` : ''}
+              </div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] ltr">"${escapeHtml(w.example)}"</p>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border)]">
+              <span class="text-xs text-[var(--muted-foreground)] ltr">${escapeHtml(w.pos)} · ${escapeHtml(w.topic)}</span>
+              <div class="flex gap-1.5">
+                <button onclick="speak(${jsArg(w.word + '. ' + w.example)}, 0.92)" class="btn-secondary px-2.5 py-1 text-xs">🔊</button>
+                <button onclick="saveToNotebook(${jsArg('w_' + w.id)},${jsArg(w.word)},${jsArg(w.ar)},'مفردة أكسفورد',${jsArg(w.example)})" class="btn-secondary px-2.5 py-1 text-xs">🔖 حفظ</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function addCustomWord() {
+  const word = document.getElementById('cw-word').value.trim();
+  const ar = document.getElementById('cw-ar').value.trim();
+  const example = document.getElementById('cw-ex').value.trim() || `I am practicing the word "${word}" today.`;
+  const level = document.getElementById('cw-level').value;
+  if (!word || !ar) { showToast('أدخل الكلمة بالإنجليزية ومعناها بالعربية.', 'warning'); return; }
+  const id = 'custom_' + Date.now();
+  state.customWords.unshift({ id, word, ipaUK: '', ipaUS: '', pos: 'custom', level, topic: 'Personal', ar, enDef: 'Custom word added by you.', example, collocation: '-', tip: 'كلمة أضفتها بنفسك لتتقنها!' });
+  addXp(10, 'vocab', `إضافة كلمة خاصة: ${word}`, 'oxford');
+  renderCurrentView();
+}
+
+function renderOxfordPronunciation() {
+  const d = PRONUNCIATION_DRILLS[oxState.pronIdx];
+  const quiz = oxState.pronQuiz;
+  return `
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      ${PRONUNCIATION_DRILLS.map((item, i) => `
+        <button onclick="oxState.pronIdx=${i}; oxState.pronQuiz=null; renderCurrentView();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${oxState.pronIdx === i ? 'soft-tint-primary border-primary-soft' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}">${item.title}</button>
+      `).join('')}
+    </div>
+
+    <div class="card-surface p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-1">
+          <span class="px-2 py-0.5 rounded-md soft-tint-warning text-xs font-bold">${d.badge}</span>
+          <h3 class="text-lg font-bold text-[var(--foreground)] mt-1">${d.title}</h3>
+        </div>
+        <button onclick="startPronQuiz()" class="btn-primary px-4 py-2 text-xs">🎧 اختبر أذنك (+12 XP)</button>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] leading-relaxed">💡 ${d.tip}</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${d.pairs.map(p => `
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-2 gap-2">
+            <button onclick="speak('${p.a}', 0.88)" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition text-center space-y-1">
+              <div class="font-bold text-base ltr text-[var(--foreground)]">🔊 ${p.a}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${p.arA}</div>
+            </button>
+            <button onclick="speak('${p.b}', 0.88)" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition text-center space-y-1">
+              <div class="font-bold text-base ltr text-[var(--foreground)]">🔊 ${p.b}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${p.arB}</div>
+            </button>
+          </div>
+        `).join('')}
+      </div>
+
+      ${quiz ? `
+        <div class="p-4 rounded-xl border border-primary-soft soft-tint-primary space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-sm text-[var(--foreground)]">اختبار التمييز السمعي: أي كلمة سمعت؟</div>
+            <button onclick="speak('${quiz.target}', 0.85)" class="btn-secondary px-3 py-1 text-xs">🔊 أعد التشغيل</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${quiz.choices.map(ch => `
+              <button onclick="answerPronQuiz('${ch}')" class="btn-secondary px-5 py-2 text-sm font-bold ltr ${quiz.picked === ch ? (ch === quiz.target ? 'soft-tint-success border-success-soft' : 'soft-tint-error border-error-soft') : ''}">${ch}</button>
+            `).join('')}
+          </div>
+          ${quiz.feedback ? `<div class="text-xs font-bold text-[var(--foreground)]">${quiz.feedback}</div>` : ''}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function startPronQuiz() {
+  const d = PRONUNCIATION_DRILLS[oxState.pronIdx];
+  const pair = d.pairs[Math.floor(Math.random() * d.pairs.length)];
+  const target = Math.random() > 0.5 ? pair.a : pair.b;
+  oxState.pronQuiz = { target, choices: [pair.a, pair.b], picked: null, feedback: '' };
+  renderCurrentView();
+  setTimeout(() => speak(target, 0.85), 120);
+}
+
+function answerPronQuiz(choice) {
+  const q = oxState.pronQuiz;
+  if (!q || q.picked) return;
+  q.picked = choice;
+  if (choice === q.target) {
+    q.feedback = `✅ ممتاز! الكلمة الصحيحة هي "${q.target}".`;
+    addXp(12, 'listening', 'تمييز صوتي صحيح!', 'drill');
+  } else {
+    q.feedback = `❌ الكلمة كانت "${q.target}". اضغط "أعد التشغيل" وقارن بين الصوتين.`;
+  }
+  renderCurrentView();
+}
+
+function renderOxfordDictation() {
+  const w = OXFORD_WORDS[oxState.dictIdx % OXFORD_WORDS.length];
+  return `
+    <div class="card-surface p-6 max-w-2xl mx-auto space-y-5 text-center">
+      <div class="space-y-1">
+        <span class="px-2.5 py-0.5 rounded-lg soft-tint-c1 text-xs font-bold">إملاء سمعي · ${w.level}</span>
+        <h3 class="text-lg font-bold text-[var(--foreground)] mt-1">استمع للكلمة واكتبها بدقة</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">المعنى للمساعدة: <strong class="text-[var(--foreground)]">${escapeHtml(w.ar)}</strong></p>
+      </div>
+      <div class="flex justify-center gap-2.5">
+        <button onclick="speak('${w.word}', 0.92)" class="btn-primary px-5 py-2.5 text-sm">🔊 استمع (طبيعي)</button>
+        <button onclick="speak('${w.word}', 0.62)" class="btn-secondary px-4 py-2.5 text-sm">🐢 بطيء جدًا</button>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+        <input id="dict-input" type="text" placeholder="اكتب الكلمة بالإنجليزية..." class="flex-1 px-4 py-2.5 rounded-xl text-base text-center font-bold ltr" onkeydown="if(event.key==='Enter') checkDictation('${w.word}')" />
+        <button onclick="checkDictation('${w.word}')" class="btn-primary px-5 py-2.5 text-sm">تحقق</button>
+      </div>
+      ${oxState.dictResult ? `
+        <div class="p-3.5 rounded-xl text-sm font-bold ${oxState.dictResult.ok ? 'soft-tint-success border border-success-soft' : 'soft-tint-error border border-error-soft'}">
+          ${oxState.dictResult.msg}
+        </div>
+      ` : ''}
+      <div class="flex justify-between items-center pt-2 border-t border-[var(--border)] text-xs">
+        <button onclick="showToast('تلميح: تبدأ بحرف ' + '${w.word[0].toUpperCase()}' + ' وعدد حروفها ' + '${w.word.length}', 'primary')" class="text-[var(--primary)] font-bold">💡 أظهر تلميحًا</button>
+        <button onclick="oxState.dictIdx++; oxState.dictResult=null; renderCurrentView();" class="btn-secondary px-4 py-1.5 text-xs">الكلمة التالية ←</button>
+      </div>
+    </div>
+  `;
+}
+
+function checkDictation(target) {
+  const inp = document.getElementById('dict-input');
+  const val = (inp ? inp.value : '').trim().toLowerCase();
+  if (!val) { showToast('اكتب الكلمة أولًا.', 'warning'); return; }
+  if (val === target.toLowerCase()) {
+    oxState.dictResult = { ok: true, msg: `✅ رائع جدًا! الإملاء صحيح تمامًا: ${target}` };
+    addXp(10, 'listening', 'إملاء سمعي صحيح!', 'drill');
+  } else {
+    oxState.dictResult = { ok: false, msg: `❌ قريب! كتبت "${val}" والصحيح هو "${target}".` };
+    speak(target, 0.72);
+  }
+  renderCurrentView();
+}
+
+/* =========================================================
+   8. CAMBRIDGE MODULE (Grammar, Reading, Writing, Placement)
+   ========================================================= */
+
+let camState = {
+  tab: 'grammar',
+  grammarId: GRAMMAR_LESSONS[0].id,
+  quizAnswers: {},
+  readingId: READING_PASSAGES[0].id,
+  readingAnswers: {},
+  writingId: WRITING_PROMPTS[0].id,
+  showModel: false,
+  placementAnswers: {},
+  placementSubmitted: false
+};
+
+function renderCambridge() {
+  const validTabs = ['grammar', 'reading', 'writing', 'placement'];
+  if (validTabs.includes(currentTab)) camState.tab = currentTab;
+
+  const tabsHtml = `
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-[var(--border)]">
+      ${[
+        ['grammar', 'القواعد في السياق'],
+        ['reading', 'القراءة التحليلية'],
+        ['writing', 'استوديو الكتابة'],
+        ['placement', 'اختبار تحديد المستوى CEFR']
+      ].map(([id, label]) => `
+        <button onclick="navigate('cambridge','${id}')" class="tab-pill ${camState.tab === id ? 'active' : ''}">${label}</button>
+      `).join('')}
+    </div>
+  `;
+
+  let body = '';
+  if (camState.tab === 'grammar') body = renderCambridgeGrammar();
+  else if (camState.tab === 'reading') body = renderCambridgeReading();
+  else if (camState.tab === 'writing') body = renderCambridgeWriting();
+  else if (camState.tab === 'placement') body = renderPlacementTest();
+
+  return `<div class="space-y-4">${tabsHtml}${body}</div>`;
+}
+
+function renderCambridgeGrammar() {
+  const g = GRAMMAR_LESSONS.find(x => x.id === camState.grammarId) || GRAMMAR_LESSONS[0];
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
+      <div class="lg:col-span-1 space-y-2">
+        ${GRAMMAR_LESSONS.map(item => {
+          const done = state.completedGrammar.includes(item.id);
+          return `
+            <button onclick="camState.grammarId='${item.id}'; renderCurrentView();" class="w-full text-right p-3 rounded-xl border transition ${item.id === g.id ? 'soft-tint-primary border-primary-soft' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'}">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold ltr">${item.level}</span>
+                ${done ? `<span class="text-[var(--success)] font-bold">✓ مكتمل</span>` : ''}
+              </div>
+              <div class="text-xs font-bold text-[var(--foreground)]">${item.title}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="lg:col-span-3 card-surface p-5 sm:p-6 space-y-5">
+        <div class="space-y-1.5 border-b border-[var(--border)] pb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg soft-tint-c2 text-xs font-bold ltr">${g.level}</span>
+            <span class="text-xs text-[var(--muted-foreground)] ltr">${g.enTitle}</span>
+          </div>
+          <h3 class="text-xl font-bold text-[var(--foreground)]">${g.title}</h3>
+          <p class="text-sm text-[var(--muted-foreground)]">${g.summary}</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] font-mono text-xs sm:text-sm font-bold text-[var(--primary)] ltr text-center">${escapeHtml(g.formula)}</div>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold">الشرح المبسط</h4>
+          <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc pr-5">
+            ${g.explanation.map(line => `<li>${escapeHtml(line)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${g.examples.map(ex => `
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-semibold ltr text-[var(--foreground)]">${escapeHtml(ex.en)}</div>
+                <button onclick="speak(${jsArg(ex.en)}, 0.9)" class="text-xs text-[var(--primary)] shrink-0">🔊</button>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(ex.ar)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl soft-tint-error border border-error-soft"><span class="font-bold">❌ خطأ شائع: </span><span class="ltr">${escapeHtml(g.mistake.bad)}</span></div>
+          <div class="p-3 rounded-xl soft-tint-success border border-success-soft"><span class="font-bold">✅ الصحيح: </span><span class="ltr">${escapeHtml(g.mistake.good)}</span></div>
+        </div>
+
+        <!-- Practice Questions -->
+        <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold">تطبيق فوري (أسلوب كامبريدج)</h4>
+            <span class="text-xs text-[var(--muted-foreground)]">أجب لإنهاء الدرس</span>
+          </div>
+          ${g.quiz.map((q, qi) => {
+            const key = `${g.id}_${qi}`;
+            const picked = camState.quizAnswers[key];
+            return `
+              <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+                <div class="text-sm font-bold ltr text-[var(--foreground)]">${qi + 1}. ${escapeHtml(q.q)}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${q.opts.map((opt, oi) => {
+                    let cls = 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]';
+                    if (picked !== undefined) {
+                      if (oi === q.ans) cls = 'soft-tint-success border-success-soft';
+                      else if (oi === picked) cls = 'soft-tint-error border-error-soft';
+                    }
+                    return `<button onclick="answerGrammar('${g.id}', ${qi}, ${oi})" class="p-2.5 rounded-xl border text-xs font-semibold ltr text-left transition ${cls}">${escapeHtml(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${picked !== undefined ? `<div class="text-xs text-[var(--foreground)] pt-1">💡 ${escapeHtml(q.exp)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function answerGrammar(gid, qi, oi) {
+  const g = GRAMMAR_LESSONS.find(x => x.id === gid);
+  camState.quizAnswers[`${gid}_${qi}`] = oi;
+  const allAnswered = g.quiz.every((_, idx) => camState.quizAnswers[`${gid}_${idx}`] !== undefined);
+  if (allAnswered && !state.completedGrammar.includes(gid)) {
+    state.completedGrammar.push(gid);
+    addXp(25, 'grammar', `أكملت درس: ${g.title}`, 'cambridge');
+  } else if (oi === g.quiz[qi].ans) {
+    showToast('إجابة صحيحة! أحسنت 👏', 'success');
+  }
+  renderCurrentView();
+}
+
+function renderCambridgeReading() {
+  const r = READING_PASSAGES.find(x => x.id === camState.readingId) || READING_PASSAGES[0];
+  const fullText = r.paragraphs.join(' ').replace(/\[\[(\w+)\]\]/g, '$1');
+
+  const formatPara = (p) => escapeHtml(p).replace(/\[\[(\w+)\]\]/g, (_, w) =>
+    `<button type="button" onclick="openGlossaryWord('${w}')" class="gloss-word">${w}</button>`
+  );
+
+  return `
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      ${READING_PASSAGES.map(item => `
+        <button onclick="camState.readingId='${item.id}'; renderCurrentView();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border ${item.id === r.id ? 'soft-tint-primary border-primary-soft' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}">
+          ${item.level} · ${item.arTitle} ${state.completedReadings.includes(item.id) ? '✓' : ''}
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+      <article class="lg:col-span-3 card-surface p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-md soft-tint-c2 text-xs font-bold ltr">${r.level} · ${r.time}</span>
+            <h3 class="text-xl font-bold ltr text-[var(--foreground)] mt-1">${escapeHtml(r.title)}</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">${r.arTitle} — اضغط على أي كلمة زرقاء متقطعة لترجمتها وحفظها</p>
+          </div>
+          <button onclick="speak(${jsArg(fullText)}, 0.9)" class="btn-secondary px-3.5 py-2 text-xs shrink-0">🔊 استمع للقطعة</button>
+        </div>
+        <div class="space-y-4 text-base leading-8 ltr text-[var(--foreground)]">
+          ${r.paragraphs.map(p => `<p>${formatPara(p)}</p>`).join('')}
+        </div>
+      </article>
+
+      <div class="lg:col-span-2 card-surface p-5 space-y-3.5">
+        <h4 class="font-bold text-sm">أسئلة الفهم التحليلي</h4>
+        ${r.questions.map((q, qi) => {
+          const picked = camState.readingAnswers[`${r.id}_${qi}`];
+          return `
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="text-xs font-bold ltr text-[var(--foreground)]">${qi + 1}. ${escapeHtml(q.q)}</div>
+              <div class="space-y-1.5">
+                ${q.opts.map((opt, oi) => {
+                  let cls = 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]';
+                  if (picked !== undefined) {
+                    if (oi === q.ans) cls = 'soft-tint-success border-success-soft';
+                    else if (oi === picked) cls = 'soft-tint-error border-error-soft';
+                  }
+                  return `<button onclick="answerReading('${r.id}',${qi},${oi})" class="w-full p-2 rounded-lg border text-xs ltr text-left transition ${cls}">${escapeHtml(opt)}</button>`;
+                }).join('')}
+              </div>
+              ${picked !== undefined ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(q.exp)}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerReading(rid, qi, oi) {
+  const r = READING_PASSAGES.find(x => x.id === rid);
+  camState.readingAnswers[`${rid}_${qi}`] = oi;
+  const doneAll = r.questions.every((_, idx) => camState.readingAnswers[`${rid}_${idx}`] !== undefined);
+  if (doneAll && !state.completedReadings.includes(rid)) {
+    state.completedReadings.push(rid);
+    addXp(25, 'reading', `أكملت قطعة قراءة: ${r.level}`, 'cambridge');
+  }
+  renderCurrentView();
+}
+
+function renderCambridgeWriting() {
+  const wp = WRITING_PROMPTS.find(x => x.id === camState.writingId) || WRITING_PROMPTS[0];
+  const draft = state.writingDrafts[wp.id] || '';
+  const words = draft.trim() ? draft.trim().split(/\s+/).length : 0;
+  const lower = draft.toLowerCase();
+
+  return `
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      ${WRITING_PROMPTS.map(item => `
+        <button onclick="camState.writingId='${item.id}'; camState.showModel=false; renderCurrentView();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border ${item.id === wp.id ? 'soft-tint-primary border-primary-soft' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}">${item.level} · ${item.title}</button>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div class="lg:col-span-2 card-surface p-5 space-y-4">
+        <div>
+          <span class="px-2 py-0.5 rounded-md soft-tint-c2 text-xs font-bold ltr">${wp.level}</span>
+          <h3 class="font-bold text-base text-[var(--foreground)] mt-1">${wp.title}</h3>
+          <p class="text-sm text-[var(--muted-foreground)] ltr mt-1">${escapeHtml(wp.enPrompt)}</p>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          ${wp.starters.map(st => `
+            <button onclick="insertStarter(${jsArg(wp.id)}, ${jsArg(st)})" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs ltr hover:border-[var(--primary)] transition">+ ${escapeHtml(st)}</button>
+          `).join('')}
+        </div>
+
+        <textarea id="writing-area" oninput="updateWritingDraft('${wp.id}', this.value)" rows="7" placeholder="Start writing your response in English here..." class="w-full p-4 rounded-xl text-sm leading-relaxed ltr">${escapeHtml(draft)}</textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="writing-word-count" class="text-xs font-bold tabular-nums ${words >= wp.minWords ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${words} / ${wp.minWords} كلمة كحد أدنى</span>
+          <div class="flex gap-2">
+            <button onclick="camState.showModel=!camState.showModel; renderCurrentView();" class="btn-secondary px-3.5 py-2 text-xs">${camState.showModel ? 'إخفاء النموذج' : 'اعرض إجابة نموذجية'}</button>
+            <button onclick="submitWriting('${wp.id}')" class="btn-primary px-4 py-2 text-xs">حفظ وتقييم (+20 XP)</button>
+          </div>
+        </div>
+
+        ${camState.showModel ? `
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-primary-soft space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--primary)]">إجابة نموذجية بمستوى ${wp.level}</span>
+              <button onclick="speak(${jsArg(wp.model)}, 0.9)" class="text-xs font-bold text-[var(--primary)]">🔊 استمع</button>
+            </div>
+            <p class="text-sm ltr leading-relaxed text-[var(--foreground)]">${escapeHtml(wp.model)}</p>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="card-surface p-4 space-y-3">
+        <h4 class="font-bold text-sm">قائمة الكلمات المفتاحية الذكية</h4>
+        <p class="text-xs text-[var(--muted-foreground)]">تتحوّل تلقائيًا للأخضر بمجرد استخدامها في نصك:</p>
+        <div id="writing-keywords" class="flex flex-wrap gap-2">
+          ${wp.keywords.map(k => {
+            const used = lower.includes(k);
+            return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold ltr ${used ? 'soft-tint-success border border-success-soft' : 'bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]'}">${used ? '✓ ' : ''}${k}</span>`;
+          }).join('')}
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1">
+          <div class="font-bold text-[var(--foreground)]">نصيحة كامبريدج للكتابة:</div>
+          <div>✓ ابدأ بجملة واضحة تعبّر عن الفكرة الأساسية.</div>
+          <div>✓ استخدم أدوات الربط (However, Additionally, Because).</div>
+          <div>✓ راجع الزمن الصحيح وعلامات الترقيم.</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function insertStarter(id, txt) {
+  const cur = state.writingDrafts[id] || '';
+  state.writingDrafts[id] = cur ? (cur + ' ' + txt) : txt;
+  saveState();
+  renderCurrentView();
+}
+function updateWritingDraft(id, val) {
+  state.writingDrafts[id] = val;
+  saveState();
+  const wp = WRITING_PROMPTS.find(x => x.id === id);
+  const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+  const wc = document.getElementById('writing-word-count');
+  if (wc) {
+    wc.textContent = `${words} / ${wp.minWords} كلمة كحد أدنى`;
+    wc.className = `text-xs font-bold tabular-nums ${words >= wp.minWords ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}`;
+  }
+  const kw = document.getElementById('writing-keywords');
+  if (kw) {
+    const lower = val.toLowerCase();
+    kw.innerHTML = wp.keywords.map(k => {
+      const used = lower.includes(k);
+      return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold ltr ${used ? 'soft-tint-success border border-success-soft' : 'bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]'}">${used ? '✓ ' : ''}${k}</span>`;
+    }).join('');
+  }
+}
+function submitWriting(id) {
+  const wp = WRITING_PROMPTS.find(x => x.id === id);
+  const val = (state.writingDrafts[id] || '').trim();
+  const words = val ? val.split(/\s+/).length : 0;
+  if (words < wp.minWords) {
+    showToast(`حاول كتابة ${wp.minWords} كلمة على الأقل (الحالي: ${words}).`, 'warning');
+    return;
+  }
+  addXp(20, 'writing', 'أكملت تدريب كتابة بنجاح!', 'cambridge');
+}
+
+function renderPlacementTest() {
+  if (camState.placementSubmitted && state.placementResult) {
+    const res = state.placementResult;
+    return `
+      <div class="card-surface p-6 max-w-2xl mx-auto text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl soft-tint-primary mx-auto flex items-center justify-center text-2xl font-bold ltr">${res.level}</div>
+        <div class="space-y-1">
+          <h3 class="text-xl font-bold text-[var(--foreground)]">نتيجتك: مستوى ${res.level} (${CEFR_LABELS[res.level]})</h3>
+          <p class="text-sm text-[var(--muted-foreground)]">أجبت بشكل صحيح على <strong class="text-[var(--foreground)]">${res.score} من ${PLACEMENT_QUESTIONS.length}</strong> أسئلة وتم تحديث مستواك في المنصة تلقائيًا.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] text-right text-sm space-y-2">
+          <div class="font-bold text-[var(--primary)]">خطتك الموصى بها بناءً على نتيجتك:</div>
+          <div>• <strong>أكسفورد:</strong> ركّز على كلمات مستوى <span class="ltr font-bold">${res.level}</span> وتحدّي الإملاء اليومي.</div>
+          <div>• <strong>كامبريدج:</strong> ابدأ بقواعد وقطع قراءة مستوى <span class="ltr font-bold">${res.level}</span> لسدّ أي ثغرات دقيقة.</div>
+          <div>• <strong>بيرليتز:</strong> مارِس سيناريو محادثة واحد يوميًا بصوت عالٍ لكسر حاجز التردد.</div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2.5">
+          <button onclick="navigate('home')" class="btn-primary px-5 py-2.5 text-sm">اذهب لخطتي اليومية</button>
+          <button onclick="camState.placementAnswers={}; camState.placementSubmitted=false; renderCurrentView();" class="btn-secondary px-4 py-2.5 text-sm">إعادة الاختبار</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card-surface p-5 sm:p-6 max-w-3xl mx-auto space-y-4">
+      <div class="space-y-1 border-b border-[var(--border)] pb-3">
+        <span class="px-2.5 py-0.5 rounded-lg soft-tint-primary text-xs font-bold">CEFR Assessment</span>
+        <h3 class="text-xl font-bold text-[var(--foreground)] mt-1">اختبار تحديد المستوى الذكي (10 أسئلة)</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">يقيس قواعد ومفردات متدرجة من A1 حتى C1 ليضبط خطتك التعليمية بدقة.</p>
+      </div>
+      <div class="space-y-3">
+        ${PLACEMENT_QUESTIONS.map((q, i) => `
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm font-bold ltr text-[var(--foreground)]">${i + 1}. ${escapeHtml(q.q)}</div>
+              <span class="text-xs text-[var(--muted-foreground)] ltr shrink-0">${q.level}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.opts.map((opt, oi) => `
+                <button onclick="camState.placementAnswers[${i}]=${oi}; renderCurrentView();" class="p-2.5 rounded-xl border text-xs font-semibold ltr text-left transition ${camState.placementAnswers[i] === oi ? 'soft-tint-primary border-primary-soft' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'}">${escapeHtml(opt)}</button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="gradePlacement()" class="btn-primary px-6 py-2.5 text-sm">اعرض مستواي الآن</button>
+      </div>
+    </div>
+  `;
+}
+
+function gradePlacement() {
+  const answered = Object.keys(camState.placementAnswers).length;
+  if (answered < PLACEMENT_QUESTIONS.length) {
+    showToast(`أجب على جميع الأسئلة أولًا (${answered}/${PLACEMENT_QUESTIONS.length}).`, 'warning');
+    return;
+  }
+  let score = 0;
+  PLACEMENT_QUESTIONS.forEach((q, i) => { if (camState.placementAnswers[i] === q.ans) score++; });
+  let level = 'A1';
+  if (score >= 9) level = 'C1';
+  else if (score >= 7) level = 'B2';
+  else if (score >= 5) level = 'B1';
+  else if (score >= 3) level = 'A2';
+  state.level = level;
+  state.placementResult = { score, level, date: todayStr() };
+  camState.placementSubmitted = true;
+  addXp(30, 'grammar', `اكتمل اختبار تحديد المستوى: ${level}`, 'cambridge');
+  renderCurrentView();
+}
+
+/* =========================================================
+   9. BERLITZ MODULE (Roleplay, Shadowing, Rapid, Idioms)
+   ========================================================= */
+
+let bzState = {
+  tab: 'roleplay',
+  rpId: ROLEPLAY_SCENARIOS[0].id,
+  turn: 0,
+  showHint: false,
+  history: [],
+  finished: false,
+  shadowSpeed: 0.9,
+  rapidIdx: 0,
+  rapidTimer: 15,
+  rapidInterval: null,
+  rapidShowSample: false
+};
+
+function renderBerlitz() {
+  const validTabs = ['roleplay', 'shadowing', 'rapid', 'idioms'];
+  if (validTabs.includes(currentTab)) bzState.tab = currentTab;
+
+  const tabsHtml = `
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-[var(--border)]">
+      ${[
+        ['roleplay', 'المحادثة التفاعلية (Roleplay)'],
+        ['shadowing', 'استوديو الظل الصوتي'],
+        ['rapid', 'فكّر بالإنجليزية (15 ثانية)'],
+        ['idioms', 'الكتب مقابل الواقع']
+      ].map(([id, label]) => `
+        <button onclick="navigate('berlitz','${id}')" class="tab-pill ${bzState.tab === id ? 'active' : ''}">${label}</button>
+      `).join('')}
+    </div>
+  `;
+
+  let body = '';
+  if (bzState.tab === 'roleplay') body = renderBerlitzRoleplay();
+  else if (bzState.tab === 'shadowing') body = renderBerlitzShadowing();
+  else if (bzState.tab === 'rapid') body = renderBerlitzRapid();
+  else if (bzState.tab === 'idioms') body = renderBerlitzIdioms();
+
+  return `<div class="space-y-4">${tabsHtml}${body}</div>`;
+}
+
+function renderBerlitzRoleplay() {
+  const rp = ROLEPLAY_SCENARIOS.find(x => x.id === bzState.rpId) || ROLEPLAY_SCENARIOS[0];
+  const turnObj = rp.turns[bzState.turn];
+
+  return `
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      ${ROLEPLAY_SCENARIOS.map(item => `
+        <button onclick="selectRoleplay('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border ${item.id === rp.id ? 'soft-tint-primary border-primary-soft' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}">
+          ${item.level} · ${item.title} ${state.completedRoleplays.includes(item.id) ? '✓' : ''}
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="card-surface p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h3 class="font-bold text-base text-[var(--foreground)]">${rp.title}</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">الهدف: ${rp.goal} — منهجية بيرليتز: حاول الفهم بالإنجليزية قبل إظهار الترجمة!</p>
+        </div>
+        <button onclick="selectRoleplay('${rp.id}')" class="btn-secondary px-3 py-1.5 text-xs">إعادة المحادثة</button>
+      </div>
+
+      <!-- Conversation History -->
+      <div class="space-y-3">
+        ${bzState.history.map(h => `
+          <div class="space-y-2">
+            <div class="flex justify-start">
+              <div class="max-w-lg p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--border)] text-sm ltr text-[var(--foreground)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)] mb-1">${rp.partner}</div>
+                ${escapeHtml(h.bot)}
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <div class="max-w-lg p-3.5 rounded-2xl soft-tint-primary border border-primary-soft text-sm ltr text-[var(--foreground)]">
+                <div class="flex items-center justify-between gap-3 text-xs font-bold mb-1">
+                  <span>You</span>
+                  <span class="text-[var(--primary)]">${h.rating}</span>
+                </div>
+                ${escapeHtml(h.user)}
+              </div>
+            </div>
+            <div class="text-xs p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              <strong class="text-[var(--primary)]">مدرب بيرليتز: </strong>${escapeHtml(h.coach)}
+            </div>
+          </div>
+        `).join('')}
+
+        ${!bzState.finished && turnObj ? `
+          <div class="p-4 rounded-2xl bg-[var(--content)] border border-primary-soft space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[var(--primary)] ltr">${rp.partner} · Turn ${bzState.turn + 1}/${rp.turns.length}</span>
+              <div class="flex gap-1.5">
+                <button onclick="speak(${jsArg(turnObj.bot)}, 0.92)" class="btn-secondary px-2.5 py-1 text-xs">🔊 استمع</button>
+                <button onclick="bzState.showHint=!bzState.showHint; renderCurrentView();" class="btn-secondary px-2.5 py-1 text-xs">${bzState.showHint ? 'إخفاء الترجمة' : 'ترجمة مساعدة'}</button>
+              </div>
+            </div>
+            <div class="text-base font-semibold ltr text-[var(--foreground)]">${escapeHtml(turnObj.bot)}</div>
+            ${bzState.showHint ? `<div class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">${escapeHtml(turnObj.hint)}</div>` : ''}
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">اختر ردّك (كلما كان طبيعيًا أكثر زادت نقاط الخبرة):</div>
+            <div class="grid grid-cols-1 gap-2">
+              ${turnObj.options.map((opt, oi) => `
+                <button onclick="pickRoleplayOption(${oi})" class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium ltr text-left transition flex items-center justify-between gap-3">
+                  <span>${escapeHtml(opt.text)}</span>
+                  <span class="text-xs font-bold text-[var(--muted-foreground)] shrink-0">← اختر</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Optional Voice / Free Reply -->
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="text-xs font-bold text-[var(--foreground)]">أو تحدّث / اكتب ردّك الخاص بحرية:</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="rp-custom-input" type="text" placeholder="Type your own reply in English..." class="flex-1 px-3 py-2 rounded-lg text-xs ltr" />
+              <div class="flex gap-2">
+                <button onclick="startVoiceInput('rp-custom-input', 'rp-voice-status')" class="btn-secondary px-3 py-2 text-xs">🎙️ تحدّث</button>
+                <button onclick="submitCustomRoleplayReply()" class="btn-primary px-3.5 py-2 text-xs">أرسل</button>
+              </div>
+            </div>
+            <div id="rp-voice-status" class="text-xs text-[var(--muted-foreground)]"></div>
+          </div>
+        ` : `
+          <div class="p-5 rounded-2xl soft-tint-success border border-success-soft text-center space-y-3">
+            <div class="text-lg font-bold text-[var(--foreground)]">🎉 أحسنت! أنهيت المحادثة بطلاقة</div>
+            <p class="text-xs text-[var(--muted-foreground)]">يمكنك إعادة السيناريو لتجربة تعبيرات أكثر احترافية، أو الانتقال لموقف جديد.</p>
+            <div class="flex justify-center gap-2">
+              <button onclick="selectRoleplay('${rp.id}')" class="btn-secondary px-4 py-2 text-xs">إعادة السيناريو</button>
+              <button onclick="nextRoleplay()" class="btn-primary px-4 py-2 text-xs">السيناريو التالي ←</button>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function selectRoleplay(id) {
+  bzState.rpId = id;
+  bzState.turn = 0;
+  bzState.history = [];
+  bzState.showHint = false;
+  bzState.finished = false;
+  renderCurrentView();
+}
+function nextRoleplay() {
+  const i = ROLEPLAY_SCENARIOS.findIndex(x => x.id === bzState.rpId);
+  selectRoleplay(ROLEPLAY_SCENARIOS[(i + 1) % ROLEPLAY_SCENARIOS.length].id);
+}
+function pickRoleplayOption(oi) {
+  const rp = ROLEPLAY_SCENARIOS.find(x => x.id === bzState.rpId);
+  const t = rp.turns[bzState.turn];
+  const opt = t.options[oi];
+  bzState.history.push({ bot: t.bot, user: opt.text, rating: opt.rating, coach: opt.coach });
+  bzState.showHint = false;
+  bzState.turn++;
+  if (bzState.turn >= rp.turns.length) {
+    bzState.finished = true;
+    if (!state.completedRoleplays.includes(rp.id)) state.completedRoleplays.push(rp.id);
+    addXp(opt.xp + 10, 'speaking', `أنهيت حوار ${rp.title}!`, 'berlitz');
+  } else {
+    speak(opt.text, 0.94);
+    addXp(opt.xp, 'speaking', `رد ${opt.rating}`, 'berlitz');
+  }
+  renderCurrentView();
+}
+function submitCustomRoleplayReply() {
+  const val = (document.getElementById('rp-custom-input').value || '').trim();
+  if (!val) { showToast('اكتب أو انطق ردّك أولًا.', 'warning'); return; }
+  const rp = ROLEPLAY_SCENARIOS.find(x => x.id === bzState.rpId);
+  const t = rp.turns[bzState.turn];
+  bzState.history.push({ bot: t.bot, user: val, rating: 'رد حر جريء', coach: 'أحسنت! الرد الحر هو قلب منهجية بيرليتز. قارن صياغتك مع الخيارات القياسية.' });
+  bzState.showHint = false;
+  bzState.turn++;
+  if (bzState.turn >= rp.turns.length) {
+    bzState.finished = true;
+    if (!state.completedRoleplays.includes(rp.id)) state.completedRoleplays.push(rp.id);
+  }
+  addXp(16, 'speaking', 'رد إبداعي حر!', 'berlitz');
+  renderCurrentView();
+}
+
+function renderBerlitzShadowing() {
+  return `
+    <div class="card-surface p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-base text-[var(--foreground)]">استوديو الظل الصوتي (Shadowing Technique)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">استمع للجملة وكرّرها في نفس اللحظة بنفس الإيقاع والتشديد الصوتي (الأحرف الكبيرة تعني تشديدًا أقوى).</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)]">السرعة:</span>
+          ${[0.65, 0.9, 1.05].map(sp => `
+            <button onclick="bzState.shadowSpeed=${sp}; renderCurrentView();" class="px-2.5 py-1 rounded-lg font-bold border ${bzState.shadowSpeed === sp ? 'soft-tint-primary border-primary-soft' : 'border-[var(--border)] text-[var(--muted-foreground)]'} ltr">${sp}x</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${SHADOWING_PHRASES.map(p => {
+          const done = state.practicedShadow.includes(p.id);
+          return `
+            <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-md soft-tint-c3 text-xs font-bold ltr">${p.cat}</span>
+                  ${done ? `<span class="text-xs font-bold text-[var(--success)]">✓ تم التدريب</span>` : ''}
+                </div>
+                <div class="text-base font-bold ltr text-[var(--foreground)]">${escapeHtml(p.en)}</div>
+                <div class="text-xs font-mono ltr text-[var(--primary)]">${escapeHtml(p.stress)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(p.ar)}</div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="speak(${jsArg(p.en)}, ${bzState.shadowSpeed})" class="btn-secondary px-3 py-1.5 text-xs">🔊 استمع</button>
+                <button onclick="markShadowed('${p.id}')" class="btn-primary px-3 py-1.5 text-xs">كررتها بصوتي (+5 XP)</button>
+                <button onclick="saveToNotebook(${jsArg('sh_' + p.id)},${jsArg(p.en)},${jsArg(p.ar)},'جملة محادثة','Shadowing')" class="btn-secondary px-2.5 py-1.5 text-xs">🔖</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function markShadowed(id) {
+  if (!state.practicedShadow.includes(id)) state.practicedShadow.push(id);
+  addXp(5, 'speaking', 'تدريب ظل صوتي رائع!', 'drill');
+  renderCurrentView();
+}
+
+function renderBerlitzRapid() {
+  const rp = RAPID_PROMPTS[bzState.rapidIdx % RAPID_PROMPTS.length];
+  return `
+    <div class="card-surface p-6 max-w-2xl mx-auto text-center space-y-5">
+      <div class="space-y-1">
+        <span class="px-2.5 py-0.5 rounded-lg soft-tint-accent text-xs font-bold">تحدّي التفكير بالإنجليزية · 15 ثانية</span>
+        <h3 class="text-lg font-bold text-[var(--foreground)] mt-1">لا تترجم في ذهنك — أجب فورًا!</h3>
+      </div>
+
+      <div class="text-4xl font-bold tabular-nums ${bzState.rapidTimer <= 5 ? 'text-[var(--error)]' : 'text-[var(--primary)]'}" id="rapid-clock">${bzState.rapidTimer}s</div>
+
+      <div class="p-5 rounded-2xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+        <div class="text-base sm:text-lg font-bold ltr text-[var(--foreground)]">${escapeHtml(rp.q)}</div>
+        <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(rp.hint)}</div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2">
+        <button onclick="startRapidTimer()" class="btn-primary px-4 py-2 text-xs">⏱ ابدأ العد التنازلي</button>
+        <button onclick="speak(${jsArg(rp.q)}, 0.95)" class="btn-secondary px-4 py-2 text-xs">🔊 اسمع الموقف</button>
+        <button onclick="bzState.rapidShowSample=!bzState.rapidShowSample; renderCurrentView();" class="btn-secondary px-4 py-2 text-xs">${bzState.rapidShowSample ? 'إخفاء النموذج' : 'اعرض ردًا طبيعيًا'}</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="rapid-input" type="text" placeholder="Say or type your quick English reaction..." class="flex-1 px-3.5 py-2.5 rounded-xl text-sm ltr" />
+        <button onclick="startVoiceInput('rapid-input', 'rapid-voice-status')" class="btn-secondary px-3 py-2 text-xs">🎙️</button>
+        <button onclick="finishRapid()" class="btn-primary px-4 py-2 text-xs">تم (+12 XP)</button>
+      </div>
+      <div id="rapid-voice-status" class="text-xs text-[var(--muted-foreground)]"></div>
+
+      ${bzState.rapidShowSample ? `
+        <div class="p-3.5 rounded-xl soft-tint-success border border-success-soft text-sm font-semibold ltr">
+          Native sample: "${escapeHtml(rp.sample)}"
+          <button onclick="speak(${jsArg(rp.sample)}, 0.92)" class="mr-2 text-xs underline">🔊</button>
+        </div>
+      ` : ''}
+
+      <div class="pt-2 border-t border-[var(--border)] flex justify-end">
+        <button onclick="nextRapid()" class="btn-secondary px-4 py-1.5 text-xs">التحدي التالي ←</button>
+      </div>
+    </div>
+  `;
+}
+
+function startRapidTimer() {
+  if (bzState.rapidInterval) clearInterval(bzState.rapidInterval);
+  bzState.rapidTimer = 15;
+  const el = document.getElementById('rapid-clock');
+  if (el) el.textContent = '15s';
+  bzState.rapidInterval = setInterval(() => {
+    if (bzState.rapidTimer > 0) {
+      bzState.rapidTimer--;
+      const c = document.getElementById('rapid-clock');
+      if (c) c.textContent = `${bzState.rapidTimer}s`;
+    } else {
+      clearInterval(bzState.rapidInterval);
+      bzState.rapidInterval = null;
+      showToast('انتهى الوقت! قارن ردّك مع الإجابة الطبيعية.', 'warning');
+    }
+  }, 1000);
+}
+function finishRapid() {
+  if (bzState.rapidInterval) { clearInterval(bzState.rapidInterval); bzState.rapidInterval = null; }
+  addXp(12, 'speaking', 'رد سريع بالإنجليزية!', 'drill');
+  bzState.rapidShowSample = true;
+  renderCurrentView();
+}
+function nextRapid() {
+  if (bzState.rapidInterval) { clearInterval(bzState.rapidInterval); bzState.rapidInterval = null; }
+  bzState.rapidIdx++;
+  bzState.rapidTimer = 15;
+  bzState.rapidShowSample = false;
+  renderCurrentView();
+}
+
+function renderBerlitzIdioms() {
+  return `
+    <div class="space-y-3">
+      <div class="card-surface p-4 text-sm text-[var(--muted-foreground)]">
+        <strong class="text-[var(--foreground)]">الكتب مقابل الواقع:</strong> كيف تتوقف عن التحدث ككتاب مدرسي جامد وتبدأ بالتعبير كمتحدث أصلي أنيق!
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${TEXTBOOK_VS_NATIVE.map(t => `
+          <div class="card-surface p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md soft-tint-c3 text-xs font-bold ltr">${t.ctx}</span>
+              <div class="flex gap-1.5">
+                <button onclick="speak(${jsArg(t.native)}, 0.92)" class="btn-secondary px-2.5 py-1 text-xs">🔊</button>
+                <button onclick="saveToNotebook(${jsArg(t.id)},${jsArg(t.native)},${jsArg(t.ar)},'تعبير أصلي',${jsArg('بدلًا من: ' + t.textbook)})" class="btn-secondary px-2.5 py-1 text-xs">🔖</button>
+              </div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] ltr line-through">Textbook: ${escapeHtml(t.textbook)}</div>
+            <div class="text-base font-bold text-[var(--primary)] ltr">Native: ${escapeHtml(t.native)}</div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">${escapeHtml(t.ar)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   10. PROGRESS, ANALYTICS, NOTEBOOK & SETTINGS
+   ========================================================= */
+
+function renderProgress() {
+  const validTabs = ['analytics', 'notebook', 'settings'];
+  const tab = validTabs.includes(currentTab) ? currentTab : 'analytics';
+
+  const tabsHtml = `
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-[var(--border)]">
+      ${[
+        ['analytics', 'الإحصائيات والشارات'],
+        ['notebook', `الدفتر الشخصي (${state.savedNotebook.length})`],
+        ['settings', 'الإعدادات والنسخ الاحتياطي']
+      ].map(([id, label]) => `
+        <button onclick="navigate('progress','${id}')" class="tab-pill ${tab === id ? 'active' : ''}">${label}</button>
+      `).join('')}
+    </div>
+  `;
+
+  if (tab === 'analytics') {
+    const days = ['قبل 6', 'قبل 5', 'قبل 4', 'قبل 3', 'قبل 2', 'أمس', 'اليوم'];
+    const data = state.weeklyXp || [0,0,0,0,0,0,0];
+    const maxVal = Math.max(100, ...data);
+    return `
+      <div class="space-y-4">
+        ${tabsHtml}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card-surface p-4 text-center"><div class="text-2xl font-bold tabular-nums text-[var(--primary)]">${state.xp}</div><div class="text-xs text-[var(--muted-foreground)]">إجمالي نقاط XP</div></div>
+          <div class="card-surface p-4 text-center"><div class="text-2xl font-bold tabular-nums text-[var(--warning)]">${state.streak} 🔥</div><div class="text-xs text-[var(--muted-foreground)]">أيام الاستمرارية</div></div>
+          <div class="card-surface p-4 text-center"><div class="text-2xl font-bold tabular-nums text-[var(--success)]">${Object.keys(state.srs).length}</div><div class="text-xs text-[var(--muted-foreground)]">كلمات تمت مراجعتها</div></div>
+          <div class="card-surface p-4 text-center"><div class="text-2xl font-bold tabular-nums text-[var(--foreground)]">${state.achievements.length}/${ACHIEVEMENTS.length}</div><div class="text-xs text-[var(--muted-foreground)]">شارات الإنجاز</div></div>
+        </div>
+
+        <!-- Weekly Activity SVG Bar Chart -->
+        <div class="card-surface p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">نشاطك الأسبوعي (XP)</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">الهدف اليومي: ${state.dailyGoalXp} XP</span>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 560 190" class="w-full min-w-[360px] h-auto">
+              ${(() => {
+                const goalY = 140 - (state.dailyGoalXp / maxVal) * 110;
+                return `<line x1="20" y1="${goalY}" x2="540" y2="${goalY}" stroke="var(--primary)" stroke-dasharray="5 5" stroke-opacity="0.45"/>`;
+              })()}
+              ${data.map((v, i) => {
+                const h = Math.max(6, (v / maxVal) * 110);
+                const x = 40 + i * 72;
+                const y = 140 - h;
+                const isToday = i === 6;
+                return `
+                  <rect x="${x}" y="${y}" width="42" height="${h}" rx="8" fill="${isToday ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 42%, transparent)'}"/>
+                  <text x="${x + 21}" y="${y - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${v}</text>
+                  <text x="${x + 21}" y="166" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${days[i]}</text>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+        </div>
+
+        <!-- Achievements Grid -->
+        <div class="card-surface p-5 space-y-3">
+          <h3 class="font-bold text-base">شارات الإنجاز والتشويق</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${ACHIEVEMENTS.map(a => {
+              const unlocked = state.achievements.includes(a.id);
+              return `
+                <div class="p-3.5 rounded-xl border ${unlocked ? 'soft-tint-success border-success-soft' : 'bg-[var(--content)] border-[var(--border)] opacity-65'} space-y-1.5 text-center">
+                  <div class="text-2xl">${a.icon}</div>
+                  <div class="text-xs font-bold text-[var(--foreground)]">${a.title}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${a.desc}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (tab === 'notebook') {
+    return `
+      <div class="space-y-4">
+        ${tabsHtml}
+        ${state.savedNotebook.length === 0 ? `
+          <div class="card-surface p-10 text-center space-y-2">
+            <div class="text-3xl">🔖</div>
+            <div class="font-bold text-base">دفترك الشخصي فارغ حاليًا</div>
+            <p class="text-xs text-[var(--muted-foreground)]">اضغط على أي زر "حفظ" في مفردات أكسفورد، قراءة كامبريدج، أو تعبيرات بيرليتز لتجميعها هنا.</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${state.savedNotebook.map((item, idx) => `
+              <div class="card-surface p-4 flex flex-col justify-between gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-base ltr text-[var(--foreground)]">${escapeHtml(item.en)}</div>
+                    <div class="text-sm font-bold text-[var(--primary)]">${escapeHtml(item.ar)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md soft-tint-primary text-xs font-bold shrink-0">${escapeHtml(item.type)}</span>
+                </div>
+                ${item.note ? `<div class="text-xs text-[var(--muted-foreground)] ltr">${escapeHtml(item.note)}</div>` : ''}
+                <div class="flex justify-between items-center pt-2 border-t border-[var(--border)]">
+                  <button onclick="speak(${jsArg(item.en)}, 0.9)" class="btn-secondary px-2.5 py-1 text-xs">🔊 استمع</button>
+                  <button onclick="state.savedNotebook.splice(${idx},1); saveState(); renderCurrentView();" class="text-xs text-[var(--error)] font-semibold hover:underline">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  // Settings
+  return `
+    <div class="space-y-4">
+      ${tabsHtml}
+      <div class="card-surface p-5 max-w-2xl space-y-5">
+        <h3 class="font-bold text-base">تخصيص المنصة</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="space-y-1.5 text-xs font-bold block">
+            <span>المستوى الدراسي النشط</span>
+            <select onchange="state.level=this.value; saveState(); showToast('تم تحديث مستواك إلى ' + this.value, 'primary');" class="w-full px-3 py-2 rounded-xl text-sm">
+              ${CEFR_ORDER.map(l => `<option value="${l}" ${state.level === l ? 'selected' : ''}>${l} — ${CEFR_LABELS[l]}</option>`).join('')}
+            </select>
+          </label>
+          <label class="space-y-1.5 text-xs font-bold block">
+            <span>هدف نقاط الخبرة اليومي (XP)</span>
+            <select onchange="state.dailyGoalXp=Number(this.value); saveState(); showToast('تم تحديث الهدف اليومي', 'success');" class="w-full px-3 py-2 rounded-xl text-sm">
+              ${[50, 100, 150, 200].map(v => `<option value="${v}" ${state.dailyGoalXp === v ? 'selected' : ''}>${v} XP يوميًا</option>`).join('')}
+            </select>
+          </label>
+        </div>
+
+        <div class="border-t border-[var(--border)] pt-4 space-y-3">
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">إدارة البيانات والتقدم</div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportProgress()" class="btn-secondary px-4 py-2 text-xs">تصدير نسخة احتياطية (JSON)</button>
+            <button onclick="resetAllProgress()" class="px-4 py-2 rounded-xl border border-error-soft soft-tint-error text-xs font-bold">إعادة تعيين كل التقدم</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `itqan-english-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('تم تحميل النسخة الاحتياطية بنجاح.', 'success');
+}
+
+function resetAllProgress() {
+  if (!confirm('هل أنت متأكد من مسح كل التقدم والعودة من البداية؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  camState = { tab: 'grammar', grammarId: GRAMMAR_LESSONS[0].id, quizAnswers: {}, readingId: READING_PASSAGES[0].id, readingAnswers: {}, writingId: WRITING_PROMPTS[0].id, showModel: false, placementAnswers: {}, placementSubmitted: false };
+  bzState.turn = 0; bzState.history = []; bzState.finished = false;
+  saveState();
+  renderCurrentView();
+  showToast('تمت إعادة تعيين المنصة بنجاح.', 'primary');
+}
+
+/* =========================================================
+   11. INITIALIZE APP
+   ========================================================= */
+updateChrome();
+renderCurrentView();
+
+/* =========================================================
+   12. THEME, PWA OFFLINE ENGINE & CAPACITOR NATIVE BRIDGE
+   ========================================================= */
+
+const THEME_KEY = 'itqan_theme_mode';
+
+function applyTheme(mode) {
+  const isDark = mode === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) meta.setAttribute('content', isDark ? '#0B1220' : '#112756');
+  const icon = isDark ? '☀️' : '🌙';
+  const label = isDark ? 'فاتح' : 'داكن';
+  const ti = document.getElementById('theme-icon');
+  const hi = document.getElementById('header-theme-icon');
+  const tl = document.getElementById('theme-label');
+  if (ti) ti.textContent = icon;
+  if (hi) hi.textContent = icon;
+  if (tl) tl.textContent = label;
+  try {
+    const cap = window.Capacitor;
+    if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.StatusBar) {
+      cap.Plugins.StatusBar.setBackgroundColor({ color: isDark ? '#0B1220' : '#112756' }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') {
+    applyTheme(saved);
+  } else {
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+  }
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+}
+
+// PWA Install Prompt Handling
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.classList.remove('hidden');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.classList.add('hidden');
+  showToast('🎉 تم تثبيت تطبيق أكاديمية إتقان على جهازك!', 'success');
+});
+
+async function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const res = await deferredInstallPrompt.userChoice;
+    if (res && res.outcome === 'accepted') {
+      showToast('جاري تثبيت التطبيق...', 'success');
+    }
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) btn.classList.add('hidden');
+  } else {
+    showToast('على iPhone/Safari: اضغط مشاركة (Share) ثم "إضافة إلى الشاشة الرئيسية".', 'primary');
+  }
+}
+
+// Service Worker Registration (only over http/https, safe inside Capacitor too)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      const txt = document.getElementById('offline-status-text');
+      if (txt) txt.textContent = 'يعمل بدون إنترنت (أوفلاين)';
+    }).catch(() => {});
+  });
+}
+
+// Online / Offline visual badge
+function syncNetworkBadge() {
+  const txt = document.getElementById('offline-status-text');
+  const dot = document.getElementById('offline-status-dot');
+  if (!txt || !dot) return;
+  if (navigator.onLine) {
+    txt.textContent = 'جاهز للعمل أوفلاين';
+    dot.style.backgroundColor = 'var(--success)';
+  } else {
+    txt.textContent = 'وضع أوفلاين نشط';
+    dot.style.backgroundColor = 'var(--warning)';
+  }
+}
+window.addEventListener('online', syncNetworkBadge);
+window.addEventListener('offline', syncNetworkBadge);
+
+// Hide Capacitor SplashScreen gracefully when running as native mobile app
+window.addEventListener('load', () => {
+  try {
+    const cap = window.Capacitor;
+    if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.SplashScreen) {
+      cap.Plugins.SplashScreen.hide().catch(() => {});
+    }
+  } catch (e) {}
+});
+
+// Support PWA manifest shortcut deep links (#oxford, #cambridge, #berlitz)
+function applyHashShortcut() {
+  const h = (location.hash || '').replace('#', '');
+  if (h === 'oxford' || h === 'cambridge' || h === 'berlitz' || h === 'progress') {
+    navigate(h);
+  }
+}
+
+initTheme();
+syncNetworkBadge();
+applyHashShortcut();
+</script>
+</body>
+</html>
