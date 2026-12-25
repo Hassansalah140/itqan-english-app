@@ -1009,31 +1009,199 @@ function getDueWords() {
    ========================================================= */
 
 let speechVoices = [];
+let activeAudioEl = null;
+let activeSpeakToken = 0;
+
 if ('speechSynthesis' in window) {
-  const loadV = () => { speechVoices = window.speechSynthesis.getVoices(); };
+  const loadV = () => {
+    try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+  };
   loadV();
-  window.speechSynthesis.onvoiceschanged = loadV;
+  try { window.speechSynthesis.onvoiceschanged = loadV; } catch (e) {}
 }
 
-function speak(text, rate = 1.0, forceLang = null) {
-  if (!('speechSynthesis' in window)) {
-    showToast('متصفحك الحالي لا يدعم النطق الصوتي الآلي.', 'warning');
-    return;
+function getNativeTtsPlugin() {
+  try {
+    const cap = window.Capacitor;
+    if (cap && cap.Plugins && cap.Plugins.TextToSpeech) {
+      return cap.Plugins.TextToSpeech;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function isNativeApp() {
+  try {
+    const cap = window.Capacitor;
+    return Boolean(cap && ((typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) || (cap.getPlatform && cap.getPlatform() !== 'web')));
+  } catch (e) {
+    return false;
+  }
+}
+
+function stopAllSpeech() {
+  activeSpeakToken++;
+  if (activeAudioEl) {
+    try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (e) {}
+    activeAudioEl = null;
   }
   try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const targetLang = forceLang || state.accent || 'en-GB';
-    u.lang = targetLang;
-    u.rate = rate;
-    const exact = speechVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase());
-    const family = speechVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-    if (exact) u.voice = exact;
-    else if (family) u.voice = family;
-    window.speechSynthesis.speak(u);
-  } catch (e) {
-    showToast('تعذّر تشغيل الصوت حاليًا.', 'warning');
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  } catch (e) {}
+  const tts = getNativeTtsPlugin();
+  if (tts && isNativeApp()) {
+    try { tts.stop().catch(() => {}); } catch (e) {}
   }
+}
+
+function chunkTextForAudio(text, maxLen = 170) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean ? [clean] : [];
+  const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+  const chunks = [];
+  let cur = '';
+  for (const s of sentences) {
+    const part = s.trim();
+    if (!part) continue;
+    if ((cur + ' ' + part).trim().length <= maxLen) {
+      cur = (cur + ' ' + part).trim();
+    } else {
+      if (cur) chunks.push(cur);
+      if (part.length <= maxLen) {
+        cur = part;
+      } else {
+        const words = part.split(' ');
+        cur = '';
+        for (const w of words) {
+          if ((cur + ' ' + w).trim().length <= maxLen) cur = (cur + ' ' + w).trim();
+          else { if (cur) chunks.push(cur); cur = w; }
+        }
+      }
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+function playCloudTtsFallback(text, rate, targetLang, token) {
+  const chunks = chunkTextForAudio(text, 170);
+  if (!chunks.length) return;
+  const tl = targetLang && targetLang.toLowerCase().startsWith('en-gb') ? 'en-GB' : 'en-US';
+  let idx = 0;
+
+  const playNext = () => {
+    if (token !== activeSpeakToken || idx >= chunks.length) return;
+    const q = encodeURIComponent(chunks[idx++]);
+    const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + tl + '&q=' + q;
+    const audio = new Audio(url);
+    audio.preload = 'auto';
+    audio.playbackRate = Math.min(1.5, Math.max(0.6, Number(rate) || 1.0));
+    activeAudioEl = audio;
+    audio.onended = () => {
+      if (activeAudioEl === audio) activeAudioEl = null;
+      playNext();
+    };
+    audio.onerror = () => {
+      if (activeAudioEl === audio) activeAudioEl = null;
+      if (token === activeSpeakToken) {
+        showToast('تعذّر تشغيل النطق الآن. تأكد من تنزيل حزمة الصوت الإنجليزي في الهاتف أو الاتصال بالإنترنت.', 'warning');
+      }
+    };
+    audio.play().catch(() => {
+      if (activeAudioEl === audio) activeAudioEl = null;
+      if (token === activeSpeakToken) {
+        showToast('تعذّر تشغيل النطق الآن. تأكد من رفع مستوى الصوت أو الاتصال بالإنترنت.', 'warning');
+      }
+    });
+  };
+  playNext();
+}
+
+async function speak(text, rate = 1.0, forceLang = null) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return;
+  stopAllSpeech();
+  const token = activeSpeakToken;
+  const targetLang = forceLang || state.accent || 'en-GB';
+  const safeRate = Math.min(1.5, Math.max(0.55, Number(rate) || 1.0));
+
+  // Layer 1: Native Capacitor Text-to-Speech (Android & iOS APK — 100% offline!)
+  const nativeTts = getNativeTtsPlugin();
+  if (nativeTts && isNativeApp()) {
+    try {
+      await nativeTts.speak({
+        text: cleanText,
+        lang: targetLang,
+        rate: safeRate,
+        pitch: 1.0,
+        volume: 1.0,
+        category: 'playback',
+        queueStrategy: 0
+      });
+      return;
+    } catch (err) {
+      // Retry with standard en-US if en-GB voice pack is missing on device
+      if (token !== activeSpeakToken) return;
+      if (targetLang !== 'en-US') {
+        try {
+          await nativeTts.speak({
+            text: cleanText,
+            lang: 'en-US',
+            rate: safeRate,
+            pitch: 1.0,
+            volume: 1.0,
+            category: 'playback',
+            queueStrategy: 0
+          });
+          return;
+        } catch (err2) {}
+      }
+      if (token !== activeSpeakToken) return;
+      // Last resort if phone has no TTS pack installed
+      playCloudTtsFallback(cleanText, safeRate, targetLang, token);
+      return;
+    }
+  }
+
+  // Layer 2: Browser Web Speech API (PWA / Chrome / Edge / Safari)
+  if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
+    try {
+      try { speechVoices = window.speechSynthesis.getVoices() || speechVoices; } catch (e) {}
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = targetLang;
+      u.rate = safeRate;
+      const exact = speechVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase());
+      const family = speechVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (exact) u.voice = exact;
+      else if (family) u.voice = family;
+
+      let started = false;
+      let fellBack = false;
+      const fallbackOnce = () => {
+        if (fellBack || token !== activeSpeakToken) return;
+        fellBack = true;
+        playCloudTtsFallback(cleanText, safeRate, targetLang, token);
+      };
+      u.onstart = () => { started = true; };
+      u.onerror = () => { fallbackOnce(); };
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      window.speechSynthesis.speak(u);
+
+      // Guard against silent WebViews where speak() neither starts nor fires onerror
+      setTimeout(() => {
+        if (!started && !fellBack && token === activeSpeakToken && !window.speechSynthesis.speaking) {
+          fallbackOnce();
+        }
+      }, 950);
+      return;
+    } catch (e) {
+      playCloudTtsFallback(cleanText, safeRate, targetLang, token);
+      return;
+    }
+  }
+
+  // Layer 3: Universal Audio Fallback
+  playCloudTtsFallback(cleanText, safeRate, targetLang, token);
 }
 
 function setAccent(acc) {
