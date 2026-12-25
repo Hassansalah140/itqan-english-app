@@ -1,0 +1,23 @@
+{
+  "appId": "com.itqan.academy",
+  "appName": "أكاديمية إتقان",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#112756",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#112756",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#112756"
+    }
+  }
+}
